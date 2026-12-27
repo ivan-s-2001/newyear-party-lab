@@ -76,21 +76,21 @@ interface ControllerGameRenderContext {
 function formatPhase(phase: string | undefined, language: SupportedLanguage): string {
   switch (phase) {
     case "round_intro":
-      return say(language, "Rundenvorbereitung", "Round intro", "Preparación", "Préparation", "Preparação");
+      return say(language, "Rundenvorbereitung", "Подготовка", "Preparación", "Préparation", "Preparação");
     case "countdown":
-      return "Countdown";
+      return "Отсчёт";
     case "playing":
-      return say(language, "Zeichnen", "Drawing", "Dibujo", "Dessin", "Desenho");
+      return say(language, "Zeichnen", "Рисование", "Dibujo", "Dessin", "Desenho");
     case "locked":
-      return say(language, "Aufgelöst", "Locked", "Resuelta", "Verrouillée", "Resolvida");
+      return say(language, "Aufgelöst", "Ответ найден", "Resuelta", "Verrouillée", "Resolvida");
     case "result":
-      return say(language, "Ergebnis", "Result", "Resultado", "Résultat", "Resultado");
+      return say(language, "Ergebnis", "Результат", "Resultado", "Résultat", "Resultado");
     case "scoreboard":
-      return say(language, "Punktestand", "Scoreboard", "Marcador", "Scores", "Placar");
+      return say(language, "Punktestand", "Очки", "Marcador", "Scores", "Placar");
     case "finished":
-      return say(language, "Runde beendet", "Round finished", "Ronda terminada", "Manche terminée", "Rodada encerrada");
+      return say(language, "Runde beendet", "Раунд окончен", "Ronda terminada", "Manche terminée", "Rodada encerrada");
     default:
-      return say(language, "Warten", "Waiting", "En espera", "En attente", "Aguardando");
+      return say(language, "Warten", "Ожидание", "En espera", "En attente", "Aguardando");
   }
 }
 
@@ -117,7 +117,7 @@ function buildReadyModel(context: ControllerGameRenderContext, language: Support
   );
   const readyCount = players.filter((player) => player.isReady).length;
   const playerCount = players.length;
-  const label = say(language, "Nächste Runde", "Next round", "Siguiente ronda", "Manche suivante", "Próxima rodada");
+  const label = say(language, "Nächste Runde", "Следующий раунд", "Siguiente ronda", "Manche suivante", "Próxima rodada");
 
   return {
     currentPlayerReady,
@@ -152,10 +152,10 @@ export function buildZeichnenUndErratenControllerModel(
     kind: "drawing_guess",
     title:
       state.room?.availableGames?.find((game) => game.id === zeichnenUndErratenManifest.id)?.displayName ??
-      say(language, "Zeichnen & Erraten", "Draw & Guess", "Dibuja y adivina", "Dessine et devine", "Desenhe e adivinhe"),
+      say(language, "Zeichnen & Erraten", "Снежный рисунок", "Dibuja y adivina", "Dessine et devine", "Desenhe e adivinhe"),
     subtitle: formatPhase(state.game?.phase, language),
     helperText:
-      state.game?.message ?? say(language, "Eine Person zeichnet, die anderen raten.", "One player draws while the others guess.", "Una persona dibuja y las demás adivinan.", "Une personne dessine, les autres devinent.", "Uma pessoa desenha e as outras adivinham."),
+      state.game?.message ?? say(language, "Eine Person zeichnet, die anderen raten.", "Один рисует, остальные угадывают.", "Una persona dibuja y las demás adivinan.", "Une personne dessine, les autres devinent.", "Uma pessoa desenha e as outras adivinham."),
     language,
     disabled: state.game?.phase !== "playing",
     ready: buildReadyModel(context, language),

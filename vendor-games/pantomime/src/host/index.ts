@@ -29,13 +29,20 @@ export class PantomimeHostScene extends Phaser.Scene {
     this.root.replaceChildren(); this.timer = undefined;
     const state = (this.latest.game?.state ?? {}) as Partial<PantomimeState>;
     const language = this.latest.room?.language ?? "de";
+    const stageKey = String(state.stage ?? "waiting");
+    if (this.root.dataset.stage !== stageKey) {
+      this.root.dataset.stage = stageKey;
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        this.root.animate([{opacity:.55,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:280,easing:"cubic-bezier(.16,.84,.22,1)"});
+      }
+    }
     const say = (de: string, en: string, es: string, fr: string, ptBR: string) => ({ de, en, es, fr, "pt-BR": ptBR })[language];
     const theme = tokens();
     const style = document.createElement("style");
     style.textContent = `
       .pantomime-host{position:absolute;inset:0;z-index:5;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:22px;padding:clamp(54px,7vw,86px) clamp(24px,4vw,70px) clamp(24px,3vw,44px);background:#f6e8d2 url("/pantomime/stage.svg") center/cover no-repeat;color:#492f42;font-family:system-ui,sans-serif}
       .pm-header{display:flex;align-items:center;justify-content:space-between;gap:24px}.pm-header h1{font:700 clamp(28px,4vw,54px)/1.1 Georgia,serif;margin:8px 0}.pm-kicker{color:#70566a;font-size:14px;text-transform:uppercase;letter-spacing:.12em}.pm-timer{font:700 clamp(38px,6vw,78px)/1 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
-      .pm-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:40px;min-height:0}.pm-body section{min-width:0;min-height:0;display:flex;flex-direction:column}.pm-body h2{font:800 clamp(20px,2.4vw,34px)/1.1 Georgia,serif;margin:0 0 18px;color:#83474e}.pm-words{overflow:auto;min-height:0;flex:1}.pm-body section:last-child{padding:18px 22px;background:#fff2dc;border-radius:6px;box-shadow:0 5px 0 #d9bda3}.pm-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;padding:14px 0;border-bottom:1px solid #c8af9d;font-size:clamp(16px,1.8vw,24px);overflow-wrap:anywhere}.pm-row span:last-child{color:#70566a}.pm-scores{overflow:auto}.pm-scores p{display:flex;justify-content:space-between;gap:16px;font-size:20px;margin:0;padding:10px 0;border-bottom:1px solid #c8af9d}.pm-members{font-size:14px!important;color:#70566a;border:0!important}.pm-footer{font-size:clamp(16px,1.7vw,22px);color:#70566a;line-height:1.4}.pm-empty{font-size:clamp(22px,3vw,38px);line-height:1.3;color:#70566a;padding:30px 0;max-width:30ch}
+      .pm-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:40px;min-height:0}.pm-body section{min-width:0;min-height:0;display:flex;flex-direction:column}.pm-stage-art{flex:none;height:clamp(110px,22vh,230px);overflow:hidden;background:#6c3d50;margin-bottom:clamp(12px,2vh,22px);border-radius:8px}.pm-stage-art img{width:100%;height:100%;object-fit:contain;display:block}.pm-body h2{font:800 clamp(20px,2.4vw,34px)/1.1 Georgia,serif;margin:0 0 18px;color:#83474e}.pm-words{overflow:auto;min-height:0;flex:1}.pm-body section:last-child{padding:18px 22px;background:#fff2dc;border-radius:6px;box-shadow:0 5px 0 #d9bda3}.pm-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;padding:14px 0;border-bottom:1px solid #c8af9d;font-size:clamp(16px,1.8vw,24px);overflow-wrap:anywhere}.pm-row span:last-child{color:#70566a}.pm-scores{overflow:auto}.pm-scores p{display:flex;justify-content:space-between;gap:16px;font-size:20px;margin:0;padding:10px 0;border-bottom:1px solid #c8af9d}.pm-members{font-size:14px!important;color:#70566a;border:0!important}.pm-footer{font-size:clamp(16px,1.7vw,22px);color:#70566a;line-height:1.4}.pm-empty{font-size:clamp(22px,3vw,38px);line-height:1.3;color:#70566a;padding:30px 0;max-width:30ch}
       @media(max-width:700px){.pm-body{grid-template-columns:1fr;overflow:auto;gap:24px}.pm-body section{min-height:180px}.pm-header{gap:12px}.pm-row{font-size:16px}.pantomime-host{gap:16px}}
     `;
     this.root.append(style);
@@ -44,17 +51,21 @@ export class PantomimeHostScene extends Phaser.Scene {
     };
     const header = add(this.root, "header", "", "pm-header");
     const title = add(header, "div", "");
-    add(title, "div", `${say("Pantomime", "Новогодний крокодил", "Mímica", "Mimes", "Mímica")} · ${say("Команды", "Команды", "Equipos", "Équipes", "Equipes")} · ${say("Zug", "Ход", "Turno", "Tour", "Turno")} ${state.turnNumber ?? 1}`, "pm-kicker");
-    add(title, "h1", !state.actorPlayerId ? say("Pantomime startet gleich", "Сейчас начнём", "La mímica empieza pronto", "Les mimes commencent bientôt", "A mímica começa em breve") : state.stage === "review" ? say(`${state.actorName ?? "…"} prüft die Treffer`, `${state.actorName ?? "…"} checks the guesses`, `${state.actorName ?? "…"} revisa los aciertos`, `${state.actorName ?? "…"} vérifie les réponses`, `${state.actorName ?? "…"} confere os acertos`)
-      : state.stage === "acting" ? say(`${state.actorName ?? "…"} stellt dar`, `${state.actorName ?? "…"} is acting`, `${state.actorName ?? "…"} está actuando`, `${state.actorName ?? "…"} mime`, `${state.actorName ?? "…"} está encenando`)
-      : say(`${state.actorName ?? "…"} ist dran`, `${state.actorName ?? "…"} is next`, `Sigue ${state.actorName ?? "…"}`, `À ${state.actorName ?? "…"}`, `É a vez de ${state.actorName ?? "…"}`));
+    add(title, "div", `${say("Pantomime", "Новогодний крокодил", "Mímica", "Mimes", "Mímica")} · ${state.mode==="team"?say("Teams","Команды","Equipos","Équipes","Equipes"):say("Solo","Каждый за себя","Individual","Solo","Individual")} · ${say("Zug", "Ход", "Turno", "Tour", "Turno")} ${state.turnNumber ?? 1}`, "pm-kicker");
+    add(title, "h1", !state.actorPlayerId ? say("Pantomime startet gleich", "Сейчас начнём", "La mímica empieza pronto", "Les mimes commencent bientôt", "A mímica começa em breve") : state.stage === "review" ? say(`${state.actorName ?? "…"} prüft die Treffer`, `${state.actorName ?? "…"} проверяет ответы`, `${state.actorName ?? "…"} revisa los aciertos`, `${state.actorName ?? "…"} vérifie les réponses`, `${state.actorName ?? "…"} confere os acertos`)
+      : state.stage === "acting" ? say(`${state.actorName ?? "…"} stellt dar`, `${state.actorName ?? "…"} показывает`, `${state.actorName ?? "…"} está actuando`, `${state.actorName ?? "…"} mime`, `${state.actorName ?? "…"} está encenando`)
+      : say(`${state.actorName ?? "…"} ist dran`, `Следующий — ${state.actorName ?? "…"}`, `Sigue ${state.actorName ?? "…"}`, `À ${state.actorName ?? "…"}`, `É a vez de ${state.actorName ?? "…"}`));
     this.timer = add(header, "div", "", "pm-timer");
     const body = add(this.root, "div", "", "pm-body");
     const words = add(body, "section", "");
-    add(words, "h2", say("Begriffe & Ratende", "Words & guessers", "Palabras y adivinadores", "Mots et personnes qui devinent", "Palavras e quem adivinha"));
+    if(state.stage!=="review"){
+      const stage=add(words,"div","","pm-stage-art");
+      stage.setAttribute("aria-hidden","true");const actor=document.createElement("img");actor.src="/pantomime/stage-actor.svg";actor.alt="";stage.append(actor);
+    }
+    add(words, "h2", say("Begriffe & Ratende", "Угаданные задания", "Palabras y adivinadores", "Mots et personnes qui devinent", "Palavras e quem adivinha"));
     const list = add(words, "div", "", "pm-words");
     if (!state.entries?.length) add(list, "p", state.stage === "ready"
-      ? say("Der Darsteller deckt auf dem Handy den ersten Begriff auf. Erst dann läuft die Zeit.", "The actor reveals their first word on the phone to start the clock.", "Quien actúa revela la primera palabra en su celular para iniciar el reloj.", "La personne qui mime révèle le premier mot sur son téléphone pour lancer le chrono.", "Quem atua revela a primeira palavra no celular para iniciar o cronômetro.")
+      ? say("Der Darsteller deckt auf dem Handy den ersten Begriff auf. Erst dann läuft die Zeit.", "Открой первое задание на телефоне. Только после этого пойдёт время.", "Quien actúa revela la primera palabra en su celular para iniciar el reloj.", "La personne qui mime révèle le premier mot sur son téléphone pour lancer le chrono.", "Quem atua revela a primeira palavra no celular para iniciar o cronômetro.")
       : say("Ratet laut. Wer richtig liegt, drückt Erraten auf dem Handy.", "Угадывайте вслух. Нажмите «Угадал!» на телефоне после верного ответа.", "Adivinen en voz alta. Pulsen ¡Adivinada! en el celular al acertar.", "Devinez à voix haute. Appuyez sur Trouvé sur votre téléphone si vous avez bon.", "Adivinhem em voz alta. Toquem em Acertei! no celular quando acertarem."), "pm-empty");
     for (const entry of state.entries ?? []) {
       const row = add(list, "div", "", "pm-row");

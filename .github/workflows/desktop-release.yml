@@ -1,0 +1,99 @@
+name: Новогодний клуб — Windows EXE
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  browser:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: OPEN_PARTY_LAB_RELEASE_BUILD=1 VITE_OPEN_PARTY_LAB_HOSTED=0 npm run build
+      - run: node --test scripts/tests/newyear-cyrillic.test.mjs
+      - name: Реальные браузерные пульты, четыре игры
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/ny-web" "$RUNNER_TEMP/ny-screens"
+          ln -s "$PWD/apps/host/dist" "$RUNNER_TEMP/ny-web/host"
+          ln -s "$PWD/apps/controller/dist" "$RUNNER_TEMP/ny-web/controller"
+          for pair in 'За звездой|race' 'Ледовый след|ice' 'Новогодний крокодил|panto' 'Снежный рисунок|draw'; do
+            game=${pair%|*}; tag=${pair#*|}
+            PORT=3113 HOST=127.0.0.1 PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3113/controller/ OPEN_PARTY_LAB_WEB_ROOT="$RUNNER_TEMP/ny-web" PRIMARY_ROOM_CODE=NYEV node apps/server/dist/main.js > "$RUNNER_TEMP/ny-server.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            for i in $(seq 1 25); do curl -fsS http://127.0.0.1:3113/health >/dev/null && break; sleep .4; done
+            GAME="$game" TAG="$tag" SCREEN_DIR="$RUNNER_TEMP/ny-screens" node scripts/test-newyear-browser.mjs
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" || true
+            trap - EXIT
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NewYearParty-browser-screens
+          path: ${{ runner.temp }}/ny-screens/
+  windows:
+    needs: browser
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Выпуск ')
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run release:windows
+      - run: npm --prefix desktop ci
+      - run: npm --prefix desktop run dist:win
+      - name: Проверка реального запуска и каталога в родном окне
+        shell: pwsh
+        run: |
+          $env:NEWYEAR_SMOKE_FILE = Join-Path $env:RUNNER_TEMP 'newyear-smoke.json'
+          $exe = Get-ChildItem desktop/dist -Filter 'NewYearParty-*.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'EXE не найден' }
+          $process = Start-Process -FilePath $exe.FullName -PassThru
+          try {
+            for ($i=0; $i -lt 100; $i++) {
+              if (Test-Path $env:NEWYEAR_SMOKE_FILE) { break }
+              Start-Sleep -Seconds 2
+            }
+            if (-not (Test-Path $env:NEWYEAR_SMOKE_FILE)) { throw 'Родное окно не показало каталог' }
+            $data = Get-Content $env:NEWYEAR_SMOKE_FILE | ConvertFrom-Json
+            if ($data.catalog -ne 4 -or -not $data.nativeWindow) { throw 'Неполный каталог' }
+            $health = Invoke-RestMethod -Uri "$($data.origin)/health"
+            if ($health.status -ne 'ok') { throw 'Сервер не ответил' }
+            $controller = Invoke-WebRequest -UseBasicParsing -Uri "$($data.origin)/controller/"
+            if ($controller.StatusCode -ne 200) { throw 'Пульт недоступен' }
+            Write-Host "PASS: native window, four games, local server and controller ($($data.port))"
+          } finally {
+            if (-not $process.HasExited) { taskkill /PID $process.Id /T /F | Out-Null }
+          }
+          Get-FileHash $exe.FullName -Algorithm SHA256 | Format-List | Out-File desktop/dist/SHA256SUMS.txt -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NewYearParty-windows
+          path: |
+            desktop/dist/NewYearParty-*.exe
+            desktop/dist/SHA256SUMS.txt
+      - name: Публикация
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content desktop/package.json | ConvertFrom-Json).version
+          $exe = Get-ChildItem desktop/dist -Filter 'NewYearParty-*.exe' | Select-Object -First 1
+          gh release create "v$version" --target "$env:GITHUB_SHA" --title "Новогодний клуб $version" --notes-file RELEASE_NOTES.ru.md $exe.FullName desktop/dist/SHA256SUMS.txt

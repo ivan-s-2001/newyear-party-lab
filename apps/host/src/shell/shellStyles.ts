@@ -252,6 +252,34 @@ const css = `
 .opl-tile-meta{font-size:14px}
 .opl-shell{background:#e8e4d8}
 @media (max-width:760px){.opl-catalog{grid-template-columns:1fr}}
+
+/* Editorial winter show shelf: two rows, artwork remains fully visible. */
+.opl-main{padding:24px clamp(20px,3vw,54px) 25px}
+.opl-shell:has(.opl-catalog .opl-tile){background:#e8dfcb}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-kicker{font-size:clamp(11px,1vw,15px);font-weight:750;color:#6b6d59;letter-spacing:.16em}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-title{font:800 clamp(30px,3.8vw,64px)/1.04 Georgia,serif;letter-spacing:-.03em;color:#213d3d;margin:6px 0 16px}
+.opl-catalog{gap:clamp(10px,1.4vw,25px)}
+.opl-tile{border:0;border-radius:6px;box-shadow:none;background:var(--ny-tile,#173b4c);color:#fff3dd;position:relative;animation:nyAppear .42s cubic-bezier(.15,.82,.22,1) both}
+.opl-tile:nth-child(2){animation-delay:.06s}.opl-tile:nth-child(3){animation-delay:.12s}.opl-tile:nth-child(4){animation-delay:.18s}
+.opl-tile[data-game-id="tap-race"]{--ny-tile:#173551}
+.opl-tile[data-game-id="light-trails"]{--ny-tile:#18395a}
+.opl-tile[data-game-id="pantomime"]{--ny-tile:#743d50}
+.opl-tile[data-game-id="zeichnen-und-erraten"]{--ny-tile:#205d5f}
+.opl-tile-art{height:clamp(110px,min(27vh,22vw),280px);border:0;border-radius:6px 6px 0 0;background:var(--ny-tile)}
+.newyear-cover{object-fit:contain;transition:transform .65s cubic-bezier(.16,.84,.21,1)}
+.opl-tile:hover .newyear-cover,.opl-tile:focus-visible .newyear-cover{transform:scale(1.045)}
+.opl-tile:hover:not(.is-open){transform:translateY(-3px);box-shadow:0 10px 24px #283e3828}
+.opl-tile-body{padding:9px 16px 13px;color:#fff4dc;display:grid;grid-template-columns:1fr auto;grid-template-areas:"eyebrow eyebrow" "name players";align-items:end;gap:3px 12px}
+.opl-tile-eyebrow{grid-area:eyebrow;color:#dfc7a5}
+.opl-tile-name{grid-area:name;font:800 clamp(19px,2.1vw,31px)/1.07 system-ui,sans-serif}
+.opl-tile-meta{grid-area:players;color:#f1ddba;margin:0 0 2px;font-weight:650;white-space:nowrap}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-dock{background:#1e3437;color:#e0d2b7;border:0}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-dock-button{color:#e1d3b6}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-dock-button[aria-pressed="true"]{background:#b5c3a2;color:#253f3c}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-brand{background:#bc5b4b;color:#fff4da;border-radius:6px;font-weight:800}
+@keyframes nyAppear{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.opl-tile,.newyear-cover{animation:none!important;transition:none!important}}
+@media(max-width:900px){.opl-tile-art{height:clamp(106px,21vh,200px)}}
 /* ---------- the setup card ---------- */
 
 /*

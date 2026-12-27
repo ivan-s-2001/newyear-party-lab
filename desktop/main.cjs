@@ -1,0 +1,40 @@
+'use strict';
+const {app,BrowserWindow,dialog,session}=require('electron');
+const {spawn}=require('node:child_process');
+const net=require('node:net'),os=require('node:os'),fs=require('node:fs'),path=require('node:path');
+let server,win,shutdown=false,port;const smokeFile=process.env.NEWYEAR_SMOKE_FILE;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function privateIP(ip){return /^10\.|^192\.168\.|^172\.(1[6-9]|2[0-9]|3[01])\./.test(ip)}
+function lanAddress(){try {const rows=Object.entries(os.networkInterfaces()).flatMap(([name,addrs])=>(addrs??[]).filter(a=>!a.internal&&(a.family==='IPv4'||a.family===4)&&privateIP(a.address)).map(a=>({name,address:a.address})));rows.sort((a,b)=>Number(/wi.?fi|wlan|беспровод/i.test(b.name))-Number(/wi.?fi|wlan|беспровод/i.test(a.name)));return rows[0]?.address;}catch{return undefined}}
+function reservePort(){return new Promise((resolve,reject)=>{const probe=net.createServer();probe.once('error',reject);probe.listen(0,'0.0.0.0',()=>{const p=probe.address().port;probe.close(err=>err?reject(err):resolve(p));})})}
+function log(message){try{fs.appendFileSync(path.join(app.getPath('userData'),'newyear.log'),String(message)+'\n')}catch{}}
+function stop(){if(shutdown)return;shutdown=true;if(server&&!server.killed)server.kill();}
+async function launch(){
+ port=await reservePort();
+ const root=process.resourcesPath,appRoot=path.join(root,'app'),node=path.join(root,'runtime','node.exe'),origin='http://127.0.0.1:'+port,ip=lanAddress();
+ if(!fs.existsSync(node)||!fs.existsSync(path.join(appRoot,'server','main.js')))throw Error('Не найдены компоненты игры. Скачайте полный EXE ещё раз.');
+ const data=app.getPath('userData');fs.mkdirSync(data,{recursive:true});
+ server=spawn(node,[path.join(appRoot,'server','main.js')],{cwd:data,windowsHide:true,env:{...process.env,NODE_ENV:'production',NODE_PATH:'',NODE_OPTIONS:'',ELECTRON_RUN_AS_NODE:'',HOST:'0.0.0.0',PORT:String(port),RENDER:'false',RENDER_EXTERNAL_URL:'',PUBLIC_CONTROLLER_ORIGIN:'http://'+(ip??'127.0.0.1')+':'+port+'/controller/',OPEN_PARTY_LAB_WEB_ROOT:path.join(appRoot,'web'),JSON_SNAPSHOT_PATH:path.join(data,'room-snapshots.json')},stdio:['ignore','pipe','pipe']});
+ let spawnError;server.once('error',e=>{spawnError=e;log(e)});server.stdout.on('data',log);server.stderr.on('data',log);
+ let ok=false;
+ for(let i=0;i<100&&!spawnError&&server.exitCode===null;i++){try{const r=await fetch(origin+'/health',{signal:AbortSignal.timeout(600)});if(r.ok&&(await r.json()).port===port){ok=true;break}}catch{}await sleep(100)}
+ if(!ok)throw Error('Локальный сервер не запустился. Подробности в newyear.log.');
+ win=new BrowserWindow({title:'Новогодний клуб',width:1280,height:800,minWidth:800,minHeight:500,backgroundColor:'#e8dfcb',show:false,autoHideMenuBar:true,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,devTools:!app.isPackaged}});
+ session.defaultSession.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
+ win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+ win.webContents.on('will-navigate',(e,url)=>{try {if(new URL(url).origin!==origin)e.preventDefault()}catch{e.preventDefault()}});
+ win.webContents.on('before-input-event',(e,input)=>{if(input.type==='keyDown'&&input.key==='F11'){e.preventDefault();win.setFullScreen(!win.isFullScreen())}else if(input.type==='keyDown'&&input.key==='Escape'&&win.isFullScreen()){win.setFullScreen(false)}});
+ win.once('ready-to-show',()=>win.show());win.on('closed',()=>{win=undefined;app.quit()});
+ await win.loadURL(origin+'/'); 
+ if(!ip&&!smokeFile)dialog.showMessageBox(win,{type:'info',title:'Подключение телефонов',message:'ПК не подключён к частной локальной сети. Подключите ПК и телефоны к одному Wi-Fi и перезапустите игру.'});
+ if(smokeFile){
+  let body='';for(let i=0;i<60;i++){body=await win.webContents.executeJavaScript('document.body.innerText');if(['Новогодний клуб','За звездой','Ледовый след','Новогодний крокодил','Снежный рисунок'].every(v=>body.includes(v)))break;await sleep(250)}
+  if(!['Новогодний клуб','За звездой','Ледовый след','Новогодний крокодил','Снежный рисунок'].every(v=>body.includes(v)))throw Error('Каталог не отобразился: '+body);
+  fs.writeFileSync(smokeFile,JSON.stringify({port,origin,catalog:4,title:win.getTitle(),nativeWindow:true}),{encoding:'utf8'});
+ }
+}
+if(!app.requestSingleInstanceLock()){app.quit()}else{
+ app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});
+ app.whenReady().then(launch).catch(e=>{log(e.stack);if(!smokeFile)dialog.showErrorBox('Новогодний клуб',e.message);app.exit(1)});
+ app.on('before-quit',stop);app.on('window-all-closed',()=>app.quit());
+}

@@ -15,7 +15,7 @@ export interface ArenaLayout {
 export function arenaLayout(scene: Phaser.Scene, state: LightTrailsState): ArenaLayout {
   const { width, height } = scene.scale;
   const side = Math.min(14, width * 0.025);
-  const rail = Math.min(26, height * 0.07);
+  const rail = Math.max(32, Math.min(48, height * 0.075));
   const scale = Math.max(0.01, Math.min((width - side * 2) / state.arenaWidth, (height - rail - side * 2) / state.arenaHeight));
   const arenaWidth = state.arenaWidth * scale;
   const arenaHeight = state.arenaHeight * scale;
@@ -59,19 +59,18 @@ export function drawFloor(g: Phaser.GameObjects.Graphics, state: LightTrailsStat
     const p = point(layout, rect.x, rect.y);
     const w = rect.width * scale;
     const h = rect.height * scale;
-    g.lineStyle(8 * scale, arcade.amber, 0.10).strokeRect(p.x, p.y, w, h);
-    g.fillStyle(0x703949, 1).fillRect(p.x, p.y, w, h);
-    g.lineStyle(1, 0xe0b05d, 0.75).strokeRect(p.x + 4 * scale, p.y + 4 * scale, w - 8 * scale, h - 8 * scale);
-    g.lineStyle(Math.max(1, 2 * scale), arcade.amber, 0.97).strokeRect(p.x, p.y, w, h);
-    const bottom = p.y + h * 0.73;
-    const top = p.y + h * 0.27;
-    for (let start = p.x + 18 * scale; start + 24 * scale < p.x + w - 12 * scale; start += 18 * scale) {
-      g.lineStyle(7 * scale, arcade.amber, 0.34).lineBetween(start, bottom, start + 20 * scale, top);
-    }
-    g.fillStyle(arcade.amber, 0.75);
-    for (const dx of [8 * scale, w - 8 * scale]) {
-      for (const dy of [8 * scale, h - 8 * scale]) g.fillCircle(p.x + dx, p.y + dy, 1.8 * scale);
-    }
+    // Gift boxes use the exact original rectangular collision geometry.
+    g.fillStyle(0x102b47, .35).fillRect(p.x+3*scale,p.y+5*scale,w,h);
+    g.fillStyle(0x9a4057, 1).fillRect(p.x,p.y,w,h);
+    g.fillStyle(0xb65a64,1).fillRect(p.x+3*scale,p.y+3*scale,w-6*scale,h-6*scale);
+    g.fillStyle(0xf1c36d,1).fillRect(p.x+w*.44,p.y,w*.12,h);
+    g.fillRect(p.x,p.y+h*.43,w,h*.14);
+    g.lineStyle(Math.max(1,2*scale),0x6a364a,1).strokeRect(p.x,p.y,w,h);
+    const cx=p.x+w/2,cy=p.y+h/2;
+    g.fillStyle(0xffdf8b,1).fillPoints([{x:cx,y:cy},{x:cx-w*.21,y:cy-h*.24},{x:cx-w*.25,y:cy+h*.03}],true);
+    g.fillPoints([{x:cx,y:cy},{x:cx+w*.21,y:cy-h*.24},{x:cx+w*.25,y:cy+h*.03}],true);
+    g.fillStyle(0xe4a454,1).fillCircle(cx,cy,Math.max(3,5*scale));
+    g.lineStyle(1.4*scale,0xf5dfaa,.7).lineBetween(p.x+4*scale,p.y+5*scale,p.x+w-4*scale,p.y+5*scale);
   }
 }
 
@@ -198,11 +197,21 @@ export function drawDriver(
     const exhaust = offset(-16, 0);
     g.fillStyle(arcade.amber, 0.72).fillCircle(exhaust.x, exhaust.y, (2.5 + pulse) * scale);
   }
-  g.lineStyle(6 * scale, color, 0.25).strokePoints(shape, true);
-  g.fillStyle(0x0c1223, 1).fillPoints(shape, true);
-  g.lineStyle(Math.max(1.4, 2.3 * scale), color, 1).strokePoints(shape, true);
-  const core = offset(3, 0);
-  g.fillStyle(0xffffff, 0.96).fillCircle(core.x, core.y, Math.max(1.2, 2.2 * scale));
+  // Top-view winter sled: separate metallic runners, body, pilot and scarf.
+  const body=[offset(12,-5),offset(12,5),offset(7,8),offset(-10,6),offset(-10,-6),offset(7,-8)];
+  g.lineStyle(5*scale,color,.18).strokePoints(body,true);
+  for(const side of [-1,1]) {
+    const back=offset(-12,side*8),front=offset(14,side*8),tip=offset(17,side*6.5);
+    g.lineStyle(Math.max(1.4,2.4*scale),0xe8f4eb,.94).lineBetween(back.x,back.y,front.x,front.y);
+    g.lineBetween(front.x,front.y,tip.x,tip.y);
+  }
+  g.fillStyle(0x173247,1).fillPoints(body,true);
+  g.lineStyle(Math.max(1.4,2.4*scale),color,1).strokePoints(body,true);
+  const nose=offset(8,0),core=offset(0,0),scarf=offset(-6,0);
+  g.fillStyle(color,1).fillCircle(nose.x,nose.y,4*scale);
+  g.fillStyle(0xf5e4bd,1).fillCircle(core.x,core.y,4.2*scale);
+  g.fillStyle(color,1).fillCircle(scarf.x,scarf.y,3.8*scale);
+
 }
 
 export function drawCrash(

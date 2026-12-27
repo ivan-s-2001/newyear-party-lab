@@ -253,10 +253,15 @@ export function DrawingGuessLayout({ model }: DrawingGuessLayoutProps) {
   const canvas = model.isDrawer ? (
     <div
       ref={canvasRef}
+      aria-label={text.drawingCanvas}
+      data-testid="newyear-drawing-board"
       style={{
         position: "relative",
-        width: "100%",
-        height: "100%",
+        width: isLandscape ? "min(100%, calc((100dvh - 34px) * 1.33333))" : "100%",
+        height: "auto",
+        aspectRatio: "4 / 3",
+        alignSelf: "center",
+        justifySelf: "center",
         minWidth: 0,
         minHeight: 0,
         background: "var(--surface-raised)",
@@ -370,9 +375,10 @@ export function DrawingGuessLayout({ model }: DrawingGuessLayoutProps) {
         gridTemplateRows: model.isDrawer && isLandscape
           ? "minmax(0, 1fr)"
           : model.isDrawer
-            ? recentGuesses.length > 0 ? "auto minmax(0, 1fr) auto auto" : "auto minmax(0, 1fr) auto"
+            ? recentGuesses.length > 0 ? "auto auto auto auto" : "auto auto auto"
             : "minmax(0, 1fr)",
-        gap: isLandscape ? 10 : 7,
+        gap: isLandscape ? 10 : 12,
+        alignContent: model.isDrawer && !isLandscape ? "center" : "stretch",
         width: "100%",
         height: "calc(100dvh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)))",
         maxHeight: "calc(100dvh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)))",

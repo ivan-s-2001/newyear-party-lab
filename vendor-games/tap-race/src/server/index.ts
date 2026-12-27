@@ -24,14 +24,14 @@ const tapRaceText = {
     wins: (name: string) => `${name} gewinnt das Tap Race.`
   },
   en: {
-    ready: "On your marks, get set ...",
-    playing: "Tap, tap, tap!",
-    keepGoing: "Keep tapping!",
-    noInput: "No input. This round does not count.",
-    unknown: "Unknown",
-    fallbackPlayer: "A player",
-    targetReached: (name: string) => `${name} reaches the target first.`,
-    wins: (name: string) => `${name} wins the Tap Race.`
+    ready: "На старт, внимание…",
+    playing: "Поднимайся быстрее!",
+    keepGoing: "Не останавливайся!",
+    noInput: "Никто не начал. Раунд не засчитывается.",
+    unknown: "Неизвестный",
+    fallbackPlayer: "Игрок",
+    targetReached: (name: string) => `${name} первым добрался до звезды!`,
+    wins: (name: string) => `Победа: ${name}!`
   },
   es: {
     ready: "Preparados, listos...",

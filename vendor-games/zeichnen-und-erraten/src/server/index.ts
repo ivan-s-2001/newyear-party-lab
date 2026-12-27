@@ -42,14 +42,14 @@ const zeichnenUndErratenText = {
     timeUp: (word: string) => `Zeit abgelaufen. Das Wort war "${word}".`
   },
   en: {
-    drawerFallback: "Drawer",
-    playerFallback: "Player",
-    ready: (name: string) => `${name} will draw next. Ready to guess?`,
-    drawingNow: (name: string) => `${name} is drawing now.`,
-    cleared: (name: string) => `${name} cleared the drawing.`,
+    drawerFallback: "Художник",
+    playerFallback: "Игрок",
+    ready: (name: string) => `Следующим рисует ${name}. Готовы угадывать?`,
+    drawingNow: (name: string) => `Сейчас рисует ${name}.`,
+    cleared: (name: string) => `${name} очистил рисунок.`,
     guessedCorrectly: (name: string, word: string) => `${name} guessed "${word}"!`,
-    guessed: (name: string, guess: string) => `${name} guessed: ${guess}`,
-    timeUp: (word: string) => `Time is up. The word was "${word}".`
+    guessed: (name: string, guess: string) => `${name}: ${guess}`,
+    timeUp: (word: string) => `Время вышло. Было загадано "${word}".`
   },
   es: {
     drawerFallback: "Dibujante", playerFallback: "Jugador",
@@ -176,7 +176,7 @@ function buildScore(state: ZeichnenUndErratenState, language: SupportedLanguage)
     {
       playerId: state.winnerPlayerId,
       delta: 1,
-      reason: language === "en" ? "Correct word guess" : "Wort korrekt geraten"
+      reason: language === "en" ? "Верный ответ" : "Wort korrekt geraten"
     }
   ];
 

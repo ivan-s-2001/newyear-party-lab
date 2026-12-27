@@ -270,7 +270,7 @@ const controllerText = {
         case "round_intro":
           return "Intro";
         case "countdown":
-          return "Countdown";
+          return "Отсчёт";
         case "playing":
           return "Spielen";
         case "locked":
@@ -278,7 +278,7 @@ const controllerText = {
         case "result":
           return "Ergebnis";
         case "scoreboard":
-          return "Scoreboard";
+          return "Очки";
         case "finished":
           return "Fertig";
         default:
@@ -403,17 +403,17 @@ const controllerText = {
         case "round_intro":
           return "Intro";
         case "countdown":
-          return "Countdown";
+          return "Отсчёт";
         case "playing":
-          return "Playing";
+          return "Игра";
         case "locked":
-          return "Locked";
+          return "Раунд окончен";
         case "result":
-          return "Result";
+          return "Результат";
         case "scoreboard":
-          return "Scoreboard";
+          return "Очки";
         case "finished":
-          return "Finished";
+          return "Завершено";
         default:
           return "Waiting";
       }

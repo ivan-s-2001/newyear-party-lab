@@ -63,6 +63,7 @@ export class LightTrailsHostScene extends Phaser.Scene {
   private card!: Phaser.GameObjects.Graphics;
   private timeText!: Phaser.GameObjects.Text;
   private countText!: Phaser.GameObjects.Text;
+  private roster: Phaser.GameObjects.Text[] = [];
   private cardTitle!: Phaser.GameObjects.Text;
   private cardHint!: Phaser.GameObjects.Text;
   private layout?: ArenaLayout;
@@ -156,7 +157,7 @@ export class LightTrailsHostScene extends Phaser.Scene {
     this.boundsKey = "";
     this.cardKey = "";
     const railY = layout.y - layout.rail / 2 - 4;
-    const railSize = Math.max(11, Math.min(16, layout.rail * 0.63));
+    const railSize = Math.max(13, Math.min(21, layout.rail * 0.60));
     this.timeText.setPosition(layout.x + 10, railY).setFontSize(railSize);
     this.countText.setPosition(layout.x + layout.width - 10, railY).setFontSize(railSize);
     this.paintSnapshot();
@@ -174,6 +175,17 @@ export class LightTrailsHostScene extends Phaser.Scene {
     this.timeText.setText(timeLabel(state.remainingMs))
       .setColor(state.remainingMs <= 8_000 ? "#ffbe55" : arcade.ink);
     this.countText.setText(`${state.alivePlayerIds.length}/${state.playerCount}`);
+    const players=Object.values(state.players);
+    while(this.roster.length<players.length) this.roster.push(this.add.text(0,0,"",{fontFamily:arcade.displayFont,fontStyle:"bold"}).setOrigin(.5));
+    const {x,y,width,rail}=this.layout;
+    const span=width*.74;
+    players.forEach((p,i)=>{
+      const item=this.roster[i],name=p.name.length>9?p.name.slice(0,8)+"…":p.name;
+      item.setVisible(true).setPosition(x+width/2-span/2+span*(i+.5)/players.length,y-rail/2-4)
+        .setText((p.alive?"● ":"× ")+name).setColor(Phaser.Display.Color.IntegerToColor(driverColor(p.color)).rgba)
+        .setAlpha(p.alive?1:.42).setFontSize(Math.max(12,Math.min(20,rail*.58)));
+    });
+    this.roster.slice(players.length).forEach(item=>item.setVisible(false));
   }
 
   private drawCard(): void {
@@ -186,7 +198,7 @@ export class LightTrailsHostScene extends Phaser.Scene {
     const victor = state.winnerPlayerId ? state.players[state.winnerPlayerId] : undefined;
     const title = countdown ? String(Math.max(1, Math.ceil(this.countdownMs / 1000)))
       : intro ? words.arenas[state.arena][0]
-      : result ? (victor ? words.victory : state.playerCount === 1 ? words.out : words.draw) : "";
+      : result ? (victor ? words.won(state.winnerName ?? victor.name) : state.playerCount === 1 ? words.out : words.draw) : "";
     const hint = intro ? words.intro : result && phase === "finished" ? words.ready(ready) : "";
     const key = `${phase}:${title}:${hint}:${victor?.color ?? ""}`;
     if (key === this.cardKey) return;

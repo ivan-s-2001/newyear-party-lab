@@ -145,12 +145,12 @@ export function renderZeichnenUndErratenState(
     : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2, "0")}`;
   scene.add.text(pad, pad + 6, `${words.drawing}: ${state.drawerName ?? "-"}`, {
     fontFamily: hostTheme.titleFont,
-    fontSize: "28px",
+    fontSize: "32px",fontStyle:"bold",
     color: tokens().color.text
   });
   scene.add.text(width * 0.53, pad + 8, reveal ? words.over : `${words.word}: ${state.maskedWord ?? ""}`, {
     fontFamily: hostTheme.bodyFont,
-    fontSize: "22px",
+    fontSize: "26px",fontStyle:"bold",
     color: tokens().color.textSoft
   });
   if (!reveal && timerText !== null) {
@@ -213,6 +213,7 @@ export function renderZeichnenUndErratenState(
     color: tokens().color.text
   });
 
+  if(!guesses.length) scene.add.text(panelX+14,boardY+60,language==="en"?"Первые ответы появятся здесь.":"…",{fontFamily:hostTheme.bodyFont,fontSize:"20px",color:tokens().color.textSoft,wordWrap:{width:panelWidth-28}});
   guesses.forEach((entry, index) => {
     scene.add.text(panelX + 14, boardY + 50 + index * 58, `${entry.playerName}: ${entry.guess}`, {
       fontFamily: hostTheme.bodyFont,
