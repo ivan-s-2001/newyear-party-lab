@@ -7,6 +7,7 @@ import {
   appendTrails, arcade, arenaLayout, drawBounds, drawCrash, drawDriver, drawFloor,
   drawPickup, driverColor, type ArenaLayout
 } from "./LightTrailsRenderer.js";
+import { GeminiSledArt } from "./GeminiSledArt.js";
 import { applyLightTrailsHostPatch } from "./hostPatch.js";
 
 const floorKey = "light-trails-circuit-floor";
@@ -55,6 +56,7 @@ export class LightTrailsHostScene extends Phaser.Scene {
   private readonly reduceMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   private floor?: Phaser.GameObjects.Image;
+  private sledArt?: GeminiSledArt;
   private decor!: Phaser.GameObjects.Graphics;
   private trails!: Phaser.GameObjects.RenderTexture;
   private brush!: Phaser.GameObjects.Graphics;
@@ -88,12 +90,13 @@ export class LightTrailsHostScene extends Phaser.Scene {
     this.brush = this.make.graphics({}, false);
     this.bounds = this.add.graphics();
     this.actors = this.add.graphics();
-    this.card = this.add.graphics();
+    this.sledArt = new GeminiSledArt(this);
+    this.card = this.add.graphics().setDepth(2);
     this.titleText = this.add.text(0, 0, "ЛЕДОВЫЙ СЛЕД", { fontFamily: arcade.displayFont, color: arcade.ink, fontStyle: "bold" }).setOrigin(0, 0.5);
     this.timeText = this.add.text(0, 0, "", { fontFamily: arcade.monoFont, fontStyle: "bold" }).setOrigin(1, 0.5);
     this.countText = this.add.text(0, 0, "", { fontFamily: arcade.monoFont, color: arcade.soft }).setOrigin(1, 0.5);
-    this.cardTitle = this.add.text(0, 0, "", { fontFamily: arcade.displayFont, fontStyle: "bold" }).setOrigin(0.5);
-    this.cardHint = this.add.text(0, 0, "", { fontFamily: arcade.monoFont, color: arcade.soft }).setOrigin(0.5);
+    this.cardTitle = this.add.text(0, 0, "", { fontFamily: arcade.displayFont, fontStyle: "bold" }).setOrigin(0.5).setDepth(3);
+    this.cardHint = this.add.text(0, 0, "", { fontFamily: arcade.monoFont, color: arcade.soft }).setOrigin(0.5).setDepth(3);
 
     const repaint = () => this.resizeArena();
     this.scale.on(Phaser.Scale.Events.RESIZE, repaint);
@@ -102,6 +105,8 @@ export class LightTrailsHostScene extends Phaser.Scene {
       unsubscribe();
       this.scale.off(Phaser.Scale.Events.RESIZE, repaint);
       this.brush.destroy();
+      this.sledArt?.destroy();
+      this.sledArt = undefined;
       this.frame = undefined;
       this.previousDrivers = undefined;
       this.floor = undefined;
@@ -234,6 +239,7 @@ export class LightTrailsHostScene extends Phaser.Scene {
     const fraction = !paused && phase === "playing"
       ? Phaser.Math.Clamp((now - this.frameAt) / this.interpolateMs, 0, 1) : 1;
     this.actors.clear();
+    this.sledArt?.beginFrame();
     for (const pickup of state.pickups) drawPickup(this.actors, this.layout, pickup, pulse);
     for (const player of Object.values(state.players)) {
       if (player.alive) {
@@ -241,7 +247,8 @@ export class LightTrailsHostScene extends Phaser.Scene {
         const x = Phaser.Math.Linear(previous.x, player.x, fraction);
         const y = Phaser.Math.Linear(previous.y, player.y, fraction);
         const angle = previous.angleRad + Phaser.Math.Angle.Wrap(player.angleRad - previous.angleRad) * fraction;
-        drawDriver(this.actors, this.layout, player, x, y, angle, pulse);
+        const drawn = this.sledArt?.show(this.layout, player, x, y, angle, this.reduceMotion) ?? false;
+        drawDriver(this.actors, this.layout, player, x, y, angle, pulse, !drawn);
       } else if (!this.reduceMotion) {
         const age = now - (this.crashes.get(player.playerId) ?? -Infinity);
         if (age < 680) drawCrash(this.actors, this.layout, player, age / 680);

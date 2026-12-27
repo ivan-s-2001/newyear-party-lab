@@ -177,7 +177,7 @@ export function drawPickup(
 
 export function drawDriver(
   g: Phaser.GameObjects.Graphics, layout: ArenaLayout, player: LightTrailsPlayerState,
-  x: number, y: number, angle: number, pulse: number
+  x: number, y: number, angle: number, pulse: number, showBody = true
 ): void {
   const p = point(layout, x, y);
   const scale = layout.scale;
@@ -197,7 +197,8 @@ export function drawDriver(
     const exhaust = offset(-16, 0);
     g.fillStyle(arcade.amber, 0.72).fillCircle(exhaust.x, exhaust.y, (2.5 + pulse) * scale);
   }
-  // Top-view winter sled: separate metallic runners, body, pilot and scarf.
+  if (!showBody) return;
+  // Procedural fallback while a vector sled texture is loading.
   const body=[offset(12,-5),offset(12,5),offset(7,8),offset(-10,6),offset(-10,-6),offset(7,-8)];
   g.lineStyle(5*scale,color,.18).strokePoints(body,true);
   for(const side of [-1,1]) {
