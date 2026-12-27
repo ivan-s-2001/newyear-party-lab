@@ -65,14 +65,19 @@ jobs:
           $env:NEWYEAR_SMOKE_FILE = Join-Path $env:RUNNER_TEMP 'newyear-smoke.json'
           $exe = Get-ChildItem desktop/dist -Filter 'NewYearParty-*.exe' | Select-Object -First 1
           if (-not $exe) { throw 'EXE не найден' }
+          $resources = 'desktop/dist/win-unpacked/resources'
+          foreach ($item in @('app.asar','runtime/node.exe','party-runtime/server/main.js','party-runtime/web/host/index.html','party-runtime/web/controller/index.html')) { if (-not (Test-Path (Join-Path $resources $item))) { throw "Missing packed resource: $item" } }
+          Write-Host 'Packed resources verified'
           $process = Start-Process -FilePath $exe.FullName -PassThru
           try {
             for ($i=0; $i -lt 100; $i++) {
               if (Test-Path $env:NEWYEAR_SMOKE_FILE) { break }
               Start-Sleep -Seconds 2
             }
+            if (Test-Path "$env:NEWYEAR_SMOKE_FILE.log") { Get-Content "$env:NEWYEAR_SMOKE_FILE.log" -Tail 100 }
             if (-not (Test-Path $env:NEWYEAR_SMOKE_FILE)) { throw 'Родное окно не показало каталог' }
             $data = Get-Content $env:NEWYEAR_SMOKE_FILE | ConvertFrom-Json
+            if ($data.error) { throw $data.error }
             if ($data.catalog -ne 4 -or -not $data.nativeWindow) { throw 'Неполный каталог' }
             $health = Invoke-RestMethod -Uri "$($data.origin)/health"
             if ($health.status -ne 'ok') { throw 'Сервер не ответил' }

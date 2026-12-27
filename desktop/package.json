@@ -6,21 +6,49 @@
   "main": "main.cjs",
   "author": "New Year Party Lab contributors",
   "license": "Apache-2.0",
-  "devDependencies": {"electron":"^39.0.0","electron-builder":"^26.0.12"},
-  "scripts": {"dist:win":"electron-builder --win portable --x64 --publish never"},
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "scripts": {
+    "dist:win": "electron-builder --win portable --x64 --publish never"
+  },
   "build": {
-    "appId":"ru.newyear.party",
-    "productName":"Новогодний клуб",
-    "artifactName":"NewYearParty-${version}.${ext}",
-    "files":["main.cjs","package.json"],
-    "directories":{"output":"dist"},
-    "extraResources":[
-      {"from":"../artifacts/Open-Party-Lab-windows-x64/app","to":"app"},
-      {"from":"../artifacts/Open-Party-Lab-windows-x64/runtime","to":"runtime"},
-      {"from":"../artifacts/Open-Party-Lab-windows-x64/licenses","to":"licenses"},
-      {"from":"../artifacts/Open-Party-Lab-windows-x64/LICENSE.txt","to":"LICENSE.txt"},
-      {"from":"../artifacts/Open-Party-Lab-windows-x64/NOTICE.md","to":"NOTICE.md"}
+    "appId": "ru.newyear.party",
+    "productName": "NewYearParty",
+    "artifactName": "NewYearParty-${version}.${ext}",
+    "files": [
+      "main.cjs",
+      "package.json"
     ],
-    "win":{"target":"portable","signAndEditExecutable":false}
+    "directories": {
+      "output": "dist"
+    },
+    "extraResources": [
+      {
+        "from": "../artifacts/Open-Party-Lab-windows-x64/app",
+        "to": "party-runtime"
+      },
+      {
+        "from": "../artifacts/Open-Party-Lab-windows-x64/runtime",
+        "to": "runtime"
+      },
+      {
+        "from": "../artifacts/Open-Party-Lab-windows-x64/licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "../artifacts/Open-Party-Lab-windows-x64/LICENSE.txt",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "../artifacts/Open-Party-Lab-windows-x64/NOTICE.md",
+        "to": "NOTICE.md"
+      }
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    }
   }
 }
