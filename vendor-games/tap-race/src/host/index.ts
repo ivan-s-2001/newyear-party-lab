@@ -2,6 +2,7 @@ import type { HostGame, HostGameStateSource, SupportedLanguage } from "@open-par
 import { tapRaceManifest } from "../manifest.js";
 import type { TapRaceState } from "../protocol.js";
 import { RaceStage, lanePalette, layoutCourse } from "./RaceStage.js";
+import { climberArt } from "./ClimberArt.js";
 import { hostStyle } from "./hostStyle.js";
 import { hostText } from "./hostText.js";
 
@@ -119,16 +120,7 @@ function mountTapRace(root: unknown, source: HostGameStateSource): () => void {
         const ladder = element("div", "tr-fallback-lane");
         const marker = element("span", "tr-fallback-racer");
         marker.style.setProperty("--tr-color", color);
-        marker.innerHTML = `<svg viewBox="0 0 110 126" aria-hidden="true" class="tr-climber">
-          <g class="tr-limb tr-leg-back"><path d="M56 77 69 96 62 115" stroke="#1b374a" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M58 114h14" stroke="#614d38" stroke-width="10" stroke-linecap="round"/></g>
-          <g class="tr-limb tr-arm-back"><path d="M61 49 82 66 92 44" stroke="#263b4a" stroke-width="14" stroke-linecap="round" fill="none"/><path d="m88 45 4-6" stroke="#e4c49b" stroke-width="9" stroke-linecap="round"/></g>
-          <g class="tr-limb tr-leg-front"><path d="M47 76 34 100 44 117" stroke="#28485c" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M42 117h15" stroke="#614d38" stroke-width="10" stroke-linecap="round"/></g>
-          <path d="M36 40q16-10 34 0l6 43-34 7-14-19 1-24Z" fill="var(--tr-color)" stroke="#17334c" stroke-width="3"/>
-          <path d="M35 44q-16 10-17 30l15-2 9-21" fill="#b9c9b0" stroke="#17334c" stroke-width="2.5"/><path d="M52 45v34" stroke="#fff0d6" stroke-width="2.5"/><path d="M39 78h34" stroke="#203f54" stroke-width="3"/>
-          <g class="tr-limb tr-arm-front"><path d="M38 52 24 63 13 40" stroke="var(--tr-color)" stroke-width="15" stroke-linecap="round" fill="none"/><path d="m15 43-3-7" stroke="#e4c49b" stroke-width="9" stroke-linecap="round"/></g>
-          <path d="M34 30q-3-19 15-24 22-4 30 16l-3 15-40 5Z" fill="#f3cda4" stroke="#20334a" stroke-width="3"/><path d="M31 25Q30 4 54 3q21 0 27 20L69 25 58 18 42 23Z" fill="var(--tr-color)" stroke="#20334a" stroke-width="3"/><path d="M32 29h46l-6 10-39 1z" fill="#dbe8e0" stroke="#20334a" stroke-width="2"/><path d="M43 32h22" stroke="#30455b" stroke-width="6" stroke-linecap="round"/><path d="M38 40q20 2 37-3l1 11-27 4Z" fill="#f0c05e" stroke="#20334a" stroke-width="2.4"/>
-          <path class="tr-scarf" d="M69 45q18-4 30 9L86 64 66 52Z" fill="#e0b14f" stroke="#20334a" stroke-width="2"/>
-        </svg>`;
+        marker.innerHTML = climberArt(index);
         ladder.append(marker);
         fallbackLanes.append(ladder);
         return { label, name, count, marker };
