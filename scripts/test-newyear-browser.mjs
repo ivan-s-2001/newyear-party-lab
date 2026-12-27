@@ -34,8 +34,21 @@ try{
      await Promise.all(phone.map(async(p,index)=>{const b=p.getByRole('button',{name:'ВПЕРЁД!',exact:true});const counts=[7,14,21,30,39];await b.evaluate(async(el,n)=>{for(let i=0;i<n;i++){if(!el.disabled)el.click();await new Promise(r=>setTimeout(r,70));}},counts[index]);}));
      await tv.waitForTimeout(250);await shot(tv,'race-five-progress');await tv.setViewportSize({width:1280,height:800});await shot(tv,'race-five-progress-16x10');await tv.setViewportSize({width:1280,height:720});
    }
-   for(let i=0;i<54;i++){if(await punch.isEnabled())await punch.click({timeout:1500}).catch(e=>{if(!String(e).includes('not enabled'))throw e});await phone[0].waitForTimeout(70);if(i===15)await shot(tv,'race-motion');}
-   await tv.getByText('Победитель: Иней!',{exact:true}).waitFor({timeout:15000});await shot(tv,'race-result');
+   const result=tv.getByText('Победитель: Иней!',{exact:true});
+   let sent=0;
+   // Real touchscreen taps, rather than waiting for Playwright's animation
+   // stability heuristic on a button that pulses every time it is pressed.
+   // Stop only at the authoritative TV result, never on a disabled button.
+   for(let i=0;i<130;i++){
+     if(await result.isVisible())break;
+     if(await punch.isVisible()&&await punch.isEnabled()){
+       const box=await punch.boundingBox();assert(box);
+       await phone[0].touchscreen.tap(box.x+box.width/2,box.y+box.height/2);sent++;
+       if(sent===16)await shot(tv,'race-motion');
+     }
+     await phone[0].waitForTimeout(70);
+   }
+   await result.waitFor({timeout:15000});assert(sent>0);await shot(tv,'race-result');
  }else if(tag==='ice'){
    // Actual press/release, five controllers, game running. Server frame shape
    // and scoring are tested separately by the authoritative Socket.IO smoke.
