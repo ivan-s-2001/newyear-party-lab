@@ -81,12 +81,20 @@ try{
  let artist;for(let attempt=0;attempt<30&&!artist;attempt++){for(const p of phones){if(await p.getByTestId('newyear-drawing-board').count()){artist=p;break}}if(!artist)await delay(300)}
  assert(artist,'No drawing controller after switch');
  report.sameSessionSwitch=true;
- const board=artist.getByTestId('newyear-drawing-board');const rect=await board.boundingBox();
- assert(rect);const cdp=await artist.context().newCDPSession(artist);
+ const board=artist.getByTestId('newyear-drawing-board');
+ const palette=artist.locator('button[aria-pressed][aria-label]').first();
+ // A drawing board is rendered in the countdown, before pointer input is accepted.
+ for(let i=0;i<60;i++){if(await palette.count()&&await palette.isEnabled())break;await delay(200)}
+ assert(await palette.isEnabled(),'Drawing controls never enabled');
+ await board.scrollIntoViewIfNeeded();await delay(300);
+ const rect=await board.boundingBox();
+ assert(rect);report.drawingRect=rect;report.artistText=(await artist.locator('body').innerText()).slice(0,1200);
+ const cdp=await artist.context().newCDPSession(artist);
  const x=rect.x+rect.width*.2,y=rect.y+rect.height*.7;
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
  for(let i=1;i<=12;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+rect.width*.6*i/12,y:y-rect.height*.4*Math.sin(Math.PI*i/12),id:1}]});await delay(22)}
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await delay(500);
+ await artist.screenshot({path:path.join(output,'touch-attempt.png')});
  assert((await board.locator('svg path').count())>0,'Touch stroke missing');
  report.touchStroke=true;await artist.screenshot({path:path.join(output,'phone-touch.png')});await tv.screenshot({path:path.join(output,'tv-touch.png')});
  await artist.reload();let resume=artist.getByRole('button',{name:/Продолжить игру|Resume session/i});if(await resume.count())await resume.first().tap();
