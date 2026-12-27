@@ -42,7 +42,7 @@ function renderTile(game: AvailableGameDto, language: SupportedLanguage): string
     <button type="button" class="opl-tile" style="${tileVariables(game)}"
             data-action="select-game" data-game-id="${escapeHtml(game.id)}"
             aria-label="${escapeHtml(game.displayName)}">
-      <span class="opl-tile-art">${renderGameGlyph(game.visual?.icon, game.visual?.iconPath, 40)}</span>
+      <span class="opl-tile-art"><img class="newyear-cover" src="/newyear/${escapeHtml(game.id)}.svg" alt="" /></span>
       <span class="opl-tile-body">
         ${eyebrow ? `<span class="opl-tile-eyebrow">${escapeHtml(eyebrow)}</span>` : ""}
         <span class="opl-tile-name">${escapeHtml(game.displayName)}</span>

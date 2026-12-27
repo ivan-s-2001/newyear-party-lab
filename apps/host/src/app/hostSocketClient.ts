@@ -442,7 +442,7 @@ export class HostSocketClient {
   private updateState(patch: Partial<HostAppState>): void {
     this.state = { ...this.state, ...patch };
     if (patch.preferredLanguage && typeof document !== "undefined") {
-      document.documentElement.lang = patch.preferredLanguage;
+      document.documentElement.lang = patch.preferredLanguage === "en" ? "ru" : patch.preferredLanguage;
     }
 
     this.scheduleNotifyListeners();

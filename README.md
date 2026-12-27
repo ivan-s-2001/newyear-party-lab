@@ -1,3 +1,7 @@
+# Новогодний клуб (New Year Party Lab)
+
+[Русское описание зимней редакции](README.ru.md). Оригинальный Open Party Lab ниже, лицензия и исходная атрибуция сохранены.
+
 # Open Party Lab
 
 [Project website](https://hartwich.github.io/Open-Party-Lab/) — screenshots, ways to play and how to get involved.

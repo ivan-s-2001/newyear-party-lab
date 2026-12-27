@@ -2,11 +2,11 @@ export const supportedLanguages = ["de", "en", "es", "fr", "pt-BR"] as const;
 
 export type SupportedLanguage = (typeof supportedLanguages)[number];
 
-export const defaultLanguage: SupportedLanguage = "de";
+export const defaultLanguage: SupportedLanguage = "en";
 
 export const languageLabels: Record<SupportedLanguage, string> = {
   de: "Deutsch",
-  en: "English",
+  en: "Русский",
   es: "Español",
   fr: "Français",
   "pt-BR": "Português (Brasil)"

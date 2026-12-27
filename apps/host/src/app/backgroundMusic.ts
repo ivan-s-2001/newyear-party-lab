@@ -47,6 +47,22 @@ function createProfile(
   };
 }
 
+// Original 16-step winter motifs for this fork. No sampled or external recordings.
+const winterTemplate = (leadPattern: Array<number|null>, bassPattern: Array<number|null>, barProgression: number[], drumGain: number): MusicTemplate => ({
+  leadPattern,bassPattern,barProgression,padPattern:[0,null,null,null],
+  kickPattern:[.7,0,0,0,.24,0,0,0,.65,0,0,0,.28,0,0,0],
+  snarePattern:[0,0,0,0,0,0,.42,0,0,0,0,0,.37,0,0,0],
+  hatPattern:[.13,0,.05,0,.09,0,.08,0,.13,0,.08,0,.1,0,.08,0],
+  leadWave:"triangle",bassWave:"sine",padWave:"sine",padChordIntervals:[0,7,12,16],
+  leadGain:.065,bassGain:.085,padGain:.04,drumGain,lowpassHz:2700
+});
+const winterMusic: Record<string, MusicTemplate> = {
+  lobby: winterTemplate([null,9,null,16,14,null,11,null,7,null,4,9,null,11,null,14],[0,null,null,null,-5,null,null,null,-2,null,null,null,2,null,null,null],[0,2,-5,4],.045),
+  "tap-race": winterTemplate([12,null,5,9,null,14,7,null,11,16,null,9,5,null,14,7],[0,null,0,null,5,null,5,null,-2,null,-2,null,2,null,2,null],[0,5,-2,2],.14),
+  "light-trails": winterTemplate([2,null,9,null,14,7,null,11,9,null,16,14,null,5,null,11],[0,null,-5,null,0,null,-2,null,0,null,5,null,2,null,-2,null],[0,-2,3,5],.17),
+  pantomime: winterTemplate([null,7,11,null,16,null,12,7,null,4,null,9,14,null,11,null],[0,null,null,null,5,null,null,null,-2,null,null,null,2,null,null,null],[0,5,2,-5],.045),
+  "zeichnen-und-erraten": winterTemplate([null,4,null,null,9,null,11,null,16,null,null,14,null,7,null,2],[0,null,null,null,-5,null,null,null,2,null,null,null,5,null,null,null],[0,-5,2,4],.025)
+};
 const musicTemplates: Record<string, MusicTemplate> = {
   calmFocus: {
     bars: 64, legato: true,
@@ -296,12 +312,12 @@ const musicTemplates: Record<string, MusicTemplate> = {
  * own music without a platform change.
  */
 const musicProfiles: Record<string, MusicProfile> = {
-  [LOBBY_TRACK_ID]: createProfile(musicTemplates.lobby, {
+  [LOBBY_TRACK_ID]: createProfile(winterMusic.lobby, {
     bpm: 84,
     rootMidi: 52,
     masterGain: 0.12
   }),
-  [LOOKUP_DEFAULT_TRACK_ID]: createProfile(musicTemplates.lobby, {
+  [LOOKUP_DEFAULT_TRACK_ID]: createProfile(winterMusic.lobby, {
     bpm: 96,
     rootMidi: 50,
     masterGain: 0.12
@@ -338,7 +354,7 @@ function resolveManifestProfile(state: HostAppState): { id: string; profile: Mus
     return { id, profile: cached };
   }
 
-  const profile = createProfile(resolveTemplate(track.profile), {
+  const profile = createProfile(winterMusic[game.id] ?? resolveTemplate(track.profile), {
     bpm: track.bpm ?? 100,
     rootMidi: track.rootMidi ?? 50,
     masterGain: track.masterGain ?? 0.14

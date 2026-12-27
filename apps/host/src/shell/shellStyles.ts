@@ -242,6 +242,16 @@ const css = `
 
 .opl-tile-meta svg { flex: none; }
 
+
+.opl-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.opl-tile-art{height:clamp(110px,21vh,210px);border:0}
+.newyear-cover{display:block;width:100%;height:100%;object-fit:cover}
+.opl-tile-body{padding:12px 16px 14px}
+.opl-tile-name{font-size:clamp(19px,2.1vw,30px);font-weight:750;line-height:1.04;min-height:0}
+.opl-tile-eyebrow{font-size:12px;letter-spacing:.08em}
+.opl-tile-meta{font-size:14px}
+.opl-shell{background:#e8e4d8}
+@media (max-width:760px){.opl-catalog{grid-template-columns:1fr}}
 /* ---------- the setup card ---------- */
 
 /*

@@ -15,3 +15,7 @@ Before commercial or store distribution, review all art, icons, audio, word list
 ## Third-Party Dependencies
 
 Runtime and build dependencies are managed through npm. Their own licenses apply. Review dependency licenses before publishing binaries or store builds.
+
+## Зимняя редакция
+
+Включены четыре исходных модуля под Apache-2.0, с лицензиями и исходными коммитами в vendor-games. Векторные иллюстрации и сезонные наборы заданий созданы для этой редакции. Внешние записи музыки не добавлены.

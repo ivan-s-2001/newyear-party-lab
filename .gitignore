@@ -51,3 +51,11 @@ apps/controller/public/card-table/
 apps/host/public/tap-race/
 apps/host/public/schattenjagd/
 apps/controller/public/schattenjagd/
+
+# Source review checkouts (not distribution)
+vendor-check/
+vendor-games/*/node_modules/
+vendor-games/*/dist/
+apps/host/public/pantomime/
+apps/host/public/light-trails/
+apps/host/public/zeichnen-und-erraten/

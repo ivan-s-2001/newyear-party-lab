@@ -781,7 +781,7 @@ export class ControllerSocketClient {
   private updateState(patch: Partial<ControllerAppState>): void {
     this.state = { ...this.state, ...patch };
     if (patch.preferredLanguage && typeof document !== "undefined") {
-      document.documentElement.lang = patch.preferredLanguage;
+      document.documentElement.lang = patch.preferredLanguage === "en" ? "ru" : patch.preferredLanguage;
     }
 
     this.scheduleNotifyListeners();

@@ -137,7 +137,7 @@ export function mountHostShell(client: HostSocketClient): () => void {
   root.hidden = true;
   root.innerHTML = `
     <nav class="opl-dock" aria-label="Host">
-      <span class="opl-brand">OPL</span>
+      <span class="opl-brand">НГ</span>
       <span class="opl-dock-rule"></span>
       <button type="button" class="opl-dock-button" data-action="show-catalog" aria-pressed="true"
               data-dock="catalog">${renderUiIcon("catalog", 21)}</button>
