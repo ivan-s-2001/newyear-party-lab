@@ -1,7 +1,7 @@
 name: Новогодний клуб — QR и LAN релизного EXE
 on:
   push:
-    branches: [lan-audit-v010]
+    branches: [lan-audit-v011]
 permissions:
   contents: read
 jobs:
@@ -22,20 +22,20 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           New-Item -ItemType Directory -Force audit | Out-Null
-          for ($i=0; $i -lt 50; $i++) {
-            gh release view v0.1.0 *> $null
+          for ($i=0; $i -lt 90; $i++) {
+            gh release view v0.1.1 *> $null
             if ($LASTEXITCODE -eq 0) { break }
             Start-Sleep -Seconds 10
           }
-          gh release download v0.1.0 --pattern NewYearParty-0.1.0.exe --pattern SHA256SUMS.txt --dir audit
+          gh release download v0.1.1 --pattern NewYearParty-0.1.1.exe --pattern SHA256SUMS.txt --dir audit
           if ($LASTEXITCODE -ne 0) { throw 'Релиз не скачан' }
-          $hash=(Get-FileHash audit/NewYearParty-0.1.0.exe -Algorithm SHA256).Hash
+          $hash=(Get-FileHash audit/NewYearParty-0.1.1.exe -Algorithm SHA256).Hash
           if (-not ((Get-Content audit/SHA256SUMS.txt -Raw) -match $hash)) { throw 'Хеш не совпадает' }
       - name: QR, пять браузеров, повторное подключение
         shell: pwsh
         env:
           AUDIT_OUT: ${{ runner.temp }}/newyear-lan-audit
-        run: node scripts/audit-release-lan.mjs audit/NewYearParty-0.1.0.exe
+        run: node scripts/audit-release-lan.mjs audit/NewYearParty-0.1.1.exe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
