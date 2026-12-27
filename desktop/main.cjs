@@ -29,7 +29,7 @@ async function launch(){
  win.once('ready-to-show',()=>win.show());win.on('closed',()=>{win=undefined;app.quit()});
  win.webContents.on('did-fail-load',(_e,code,description,url)=>log('Load failure '+code+' '+description+' '+url));
  win.webContents.on('render-process-gone',(_e,details)=>log('Renderer gone '+JSON.stringify(details)));
- await win.loadURL(origin+'/');log('Window loaded '+win.getURL()); 
+ await win.loadURL(origin+'/');log('Window loaded '+win.webContents.getURL()); 
  if(!ip&&!smokeFile)dialog.showMessageBox(win,{type:'info',title:'Подключение телефонов',message:'ПК не подключён к частной локальной сети. Подключите ПК и телефоны к одному Wi-Fi и перезапустите игру.'});
  if(smokeFile){
   let body='';for(let i=0;i<60;i++){body=await win.webContents.executeJavaScript('document.body.innerText');if(['Новогодний клуб','За звездой','Ледовый след','Новогодний крокодил','Снежный рисунок'].every(v=>body.includes(v)))break;await sleep(250)}
