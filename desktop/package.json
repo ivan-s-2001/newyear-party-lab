@@ -26,8 +26,12 @@
     },
     "extraResources": [
       {
-        "from": "../artifacts/Open-Party-Lab-windows-x64/app",
-        "to": "party-runtime"
+        "from": "../artifacts/Open-Party-Lab-windows-x64/app/web",
+        "to": "party-runtime/web"
+      },
+      {
+        "from": "../artifacts/Open-Party-Lab-windows-x64/app/server/main.cjs",
+        "to": "party-runtime/server/main.cjs"
       },
       {
         "from": "../artifacts/Open-Party-Lab-windows-x64/runtime",
@@ -44,6 +48,10 @@
       {
         "from": "../artifacts/Open-Party-Lab-windows-x64/NOTICE.md",
         "to": "NOTICE.md"
+      },
+      {
+        "from": "THIRD_PARTY.txt",
+        "to": "THIRD_PARTY.txt"
       }
     ],
     "win": {

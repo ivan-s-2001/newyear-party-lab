@@ -14,9 +14,9 @@ function stop(){if(shutdown)return;shutdown=true;if(server&&!server.killed)serve
 async function launch(){
  log('Starting native launcher; resources='+process.resourcesPath);port=await reservePort();log('Reserved port '+port);
  const root=process.resourcesPath,appRoot=path.join(root,'party-runtime'),node=path.join(root,'runtime','node.exe'),origin='http://127.0.0.1:'+port,ip=lanAddress();
- if(!fs.existsSync(node)||!fs.existsSync(path.join(appRoot,'server','main.js')))throw Error('Не найдены компоненты игры. Скачайте полный EXE ещё раз.');
+ if(!fs.existsSync(node)||!fs.existsSync(path.join(appRoot,'server','main.cjs')))throw Error('Не найдены компоненты игры. Скачайте полный EXE ещё раз.');
  log('Runtime assets found');const data=app.getPath('userData');fs.mkdirSync(data,{recursive:true});
- server=spawn(node,[path.join(appRoot,'server','main.js')],{cwd:data,windowsHide:true,env:{...process.env,NODE_ENV:'production',NODE_PATH:'',NODE_OPTIONS:'',ELECTRON_RUN_AS_NODE:'',HOST:'0.0.0.0',PORT:String(port),RENDER:'false',RENDER_EXTERNAL_URL:'',PUBLIC_CONTROLLER_ORIGIN:'http://'+(ip??'127.0.0.1')+':'+port+'/controller/',OPEN_PARTY_LAB_WEB_ROOT:path.join(appRoot,'web'),JSON_SNAPSHOT_PATH:path.join(data,'room-snapshots.json')},stdio:['ignore','pipe','pipe']});
+ server=spawn(node,[path.join(appRoot,'server','main.cjs')],{cwd:data,windowsHide:true,env:{...process.env,NODE_ENV:'production',NODE_PATH:'',NODE_OPTIONS:'',ELECTRON_RUN_AS_NODE:'',HOST:'0.0.0.0',PORT:String(port),RENDER:'false',RENDER_EXTERNAL_URL:'',PUBLIC_CONTROLLER_ORIGIN:'http://'+(ip??'127.0.0.1')+':'+port+'/controller/',OPEN_PARTY_LAB_WEB_ROOT:path.join(appRoot,'web'),JSON_SNAPSHOT_PATH:path.join(data,'room-snapshots.json')},stdio:['ignore','pipe','pipe']});
  let spawnError;server.once('error',e=>{spawnError=e;log(e)});server.stdout.on('data',log);server.stderr.on('data',log);
  let ok=false;
  for(let i=0;i<100&&!spawnError&&server.exitCode===null;i++){try{const r=await fetch(origin+'/health',{signal:AbortSignal.timeout(600)});if(r.ok&&(await r.json()).port===port){ok=true;break}}catch{}await sleep(100)}

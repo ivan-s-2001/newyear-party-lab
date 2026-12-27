@@ -1,0 +1,9 @@
+NewYearParty — Apache License 2.0
+Original platform: https://github.com/Hartwich/Open-Party-Lab (b52dde55d40d5f9ee895a42c71932134303f8721)
+Selected game code, Apache License 2.0:
+Tap Race: https://github.com/Hartwich/tap-race (e6e0a49f9cc7b5baec9fb4d0f4dd1b806c5efb6d)
+Light Trails: https://github.com/Hartwich/light-trails (631c878dccc9d2a6c9b7545aebb8ee02aca0200a)
+Pantomime: https://github.com/Hartwich/pantomime (8510676544652a3a7011c852ab794cb9f83c7c60)
+Drawing: https://github.com/Hartwich/zeichnen-und-erraten (4a87022e25a15683e0d72408e46604bfa84882a7)
+The original Apache license and dependency notices are included. The New Year edition changes artwork, presentation, Russian prompts, and controller UX.
+Source: https://github.com/ivan-s-2001/newyear-party-lab

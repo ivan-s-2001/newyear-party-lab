@@ -57,6 +57,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run release:windows
+      - name: Самодостаточный сервер и проверка вне node_modules
+        run: node scripts/build-desktop-payload.mjs
       - run: npm --prefix desktop ci
       - run: npm --prefix desktop run dist:win
       - name: Проверка реального запуска и каталога в родном окне
@@ -66,7 +68,7 @@ jobs:
           $exe = Get-ChildItem desktop/dist -Filter 'NewYearParty-*.exe' | Select-Object -First 1
           if (-not $exe) { throw 'EXE не найден' }
           $resources = 'desktop/dist/win-unpacked/resources'
-          foreach ($item in @('app.asar','runtime/node.exe','party-runtime/server/main.js','party-runtime/web/host/index.html','party-runtime/web/controller/index.html')) { if (-not (Test-Path (Join-Path $resources $item))) { throw "Missing packed resource: $item" } }
+          foreach ($item in @('app.asar','runtime/node.exe','party-runtime/server/main.cjs','party-runtime/web/host/index.html','party-runtime/web/controller/index.html')) { if (-not (Test-Path (Join-Path $resources $item))) { throw "Missing packed resource: $item" } }
           Write-Host 'Packed resources verified'
           $process = Start-Process -FilePath $exe.FullName -PassThru
           try {
