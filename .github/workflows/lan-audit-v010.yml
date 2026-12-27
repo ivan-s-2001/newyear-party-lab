@@ -1,0 +1,43 @@
+name: Новогодний клуб — QR и LAN релизного EXE
+on:
+  push:
+    branches: [lan-audit-v010]
+permissions:
+  contents: read
+jobs:
+  lan:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright pngjs jsqr
+      - run: npx playwright install chromium
+      - name: Скачать точный опубликованный EXE
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          New-Item -ItemType Directory -Force audit | Out-Null
+          for ($i=0; $i -lt 50; $i++) {
+            gh release view v0.1.0 *> $null
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep -Seconds 10
+          }
+          gh release download v0.1.0 --pattern NewYearParty-0.1.0.exe --pattern SHA256SUMS.txt --dir audit
+          if ($LASTEXITCODE -ne 0) { throw 'Релиз не скачан' }
+          $hash=(Get-FileHash audit/NewYearParty-0.1.0.exe -Algorithm SHA256).Hash
+          if (-not ((Get-Content audit/SHA256SUMS.txt -Raw) -match $hash)) { throw 'Хеш не совпадает' }
+      - name: QR, пять браузеров, повторное подключение
+        shell: pwsh
+        env:
+          AUDIT_OUT: ${{ runner.temp }}/newyear-lan-audit
+        run: node scripts/audit-release-lan.mjs audit/NewYearParty-0.1.0.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NewYearParty-lan-audit
+          path: ${{ runner.temp }}/newyear-lan-audit/
