@@ -62,6 +62,7 @@ export class LightTrailsHostScene extends Phaser.Scene {
   private actors!: Phaser.GameObjects.Graphics;
   private card!: Phaser.GameObjects.Graphics;
   private timeText!: Phaser.GameObjects.Text;
+  private titleText!: Phaser.GameObjects.Text;
   private countText!: Phaser.GameObjects.Text;
   private roster: Phaser.GameObjects.Text[] = [];
   private cardTitle!: Phaser.GameObjects.Text;
@@ -88,7 +89,8 @@ export class LightTrailsHostScene extends Phaser.Scene {
     this.bounds = this.add.graphics();
     this.actors = this.add.graphics();
     this.card = this.add.graphics();
-    this.timeText = this.add.text(0, 0, "", { fontFamily: arcade.monoFont, fontStyle: "bold" }).setOrigin(0, 0.5);
+    this.titleText = this.add.text(0, 0, "ЛЕДОВЫЙ СЛЕД", { fontFamily: arcade.displayFont, color: arcade.ink, fontStyle: "bold" }).setOrigin(0, 0.5);
+    this.timeText = this.add.text(0, 0, "", { fontFamily: arcade.monoFont, fontStyle: "bold" }).setOrigin(1, 0.5);
     this.countText = this.add.text(0, 0, "", { fontFamily: arcade.monoFont, color: arcade.soft }).setOrigin(1, 0.5);
     this.cardTitle = this.add.text(0, 0, "", { fontFamily: arcade.displayFont, fontStyle: "bold" }).setOrigin(0.5);
     this.cardHint = this.add.text(0, 0, "", { fontFamily: arcade.monoFont, color: arcade.soft }).setOrigin(0.5);
@@ -156,9 +158,10 @@ export class LightTrailsHostScene extends Phaser.Scene {
     this.drawn.clear();
     this.boundsKey = "";
     this.cardKey = "";
-    const railY = layout.y - layout.rail / 2 - 4;
-    const railSize = Math.max(13, Math.min(21, layout.rail * 0.60));
-    this.timeText.setPosition(layout.x + 10, railY).setFontSize(railSize);
+    const railY = layout.y - layout.rail * .25 - 4;
+    const railSize = Math.max(14, Math.min(23, layout.rail * .31));
+    this.titleText.setPosition(layout.x + 10, layout.y - layout.rail * .75 - 4).setFontSize(Math.min(34,layout.rail*.51));
+    this.timeText.setPosition(layout.x + layout.width - 10, layout.y - layout.rail * .75 - 4).setFontSize(Math.min(32,layout.rail*.48));
     this.countText.setPosition(layout.x + layout.width - 10, railY).setFontSize(railSize);
     this.paintSnapshot();
   }
@@ -178,12 +181,12 @@ export class LightTrailsHostScene extends Phaser.Scene {
     const players=Object.values(state.players);
     while(this.roster.length<players.length) this.roster.push(this.add.text(0,0,"",{fontFamily:arcade.displayFont,fontStyle:"bold"}).setOrigin(.5));
     const {x,y,width,rail}=this.layout;
-    const span=width*.74;
+    const span=width*.85;
     players.forEach((p,i)=>{
       const item=this.roster[i],name=p.name.length>9?p.name.slice(0,8)+"…":p.name;
-      item.setVisible(true).setPosition(x+width/2-span/2+span*(i+.5)/players.length,y-rail/2-4)
-        .setText((p.alive?"● ":"× ")+name).setColor(Phaser.Display.Color.IntegerToColor(driverColor(p.color)).rgba)
-        .setAlpha(p.alive?1:.42).setFontSize(Math.max(12,Math.min(20,rail*.58)));
+      item.setVisible(true).setPosition(x+width/2-span/2+span*(i+.5)/players.length,y-rail*.25-4)
+        .setText((p.alive?"● ":"× ")+name).setColor(p.alive?p.color:"#9dacaa")
+        .setAlpha(p.alive?1:.42).setFontSize(Math.max(12,Math.min(20,rail*.31)));
     });
     this.roster.slice(players.length).forEach(item=>item.setVisible(false));
   }
@@ -218,8 +221,8 @@ export class LightTrailsHostScene extends Phaser.Scene {
     this.cardHint.setText(hint).setFontSize(hintSize).setPosition(cx, cy + titleSize * 0.67);
     const w = Math.min(width * 0.94, Math.max(this.cardTitle.width, this.cardHint.width) + 50 * scale);
     const h = countdown ? titleSize * 1.2 : titleSize + hintSize * 2.85;
-    this.card.fillStyle(arcade.background, 0.94).fillRoundedRect(cx - w / 2, cy - h / 2, w, h, 6);
-    this.card.lineStyle(1.5, color, 0.78).strokeRoundedRect(cx - w / 2, cy - h / 2, w, h, 6);
+    this.card.fillStyle(0xc13f2e, 1).fillRect(cx - w / 2 + 5, cy - h / 2 + 5, w, h);
+    this.card.fillStyle(arcade.background, 0.98).fillRect(cx - w / 2, cy - h / 2, w, h);
   }
 
   update(_time: number, delta: number): void {

@@ -13,7 +13,7 @@ type SupportedLanguage = "de" | "en" | "es" | "fr" | "pt-BR";
  * whole screen follows the room.
  */
 const hostTheme = {
-  titleFont: "Arial, Helvetica, sans-serif",
+  titleFont: "WinterPoster, Arial Narrow, Arial, sans-serif",
   bodyFont: "Arial, Helvetica, sans-serif"
 } as const;
 
@@ -52,7 +52,7 @@ export interface ZeichnenUndErratenRenderState {
  */
 function parseStrokeColor(color: string | undefined): number {
   if (!color) {
-    return tokenColor((theme) => theme.color.text);
+    return 0x183848;
   }
 
   return Phaser.Display.Color.HexStringToColor(color).color;
@@ -85,11 +85,13 @@ export function renderZeichnenUndErratenState(
   const boardHeight = boardWidth / boardAspect;
   const boardX = pad + (availableWidth - boardWidth) / 2;
   const boardY = pad + headerHeight + gap;
-  const surface = tokenColor((theme) => theme.color.surface);
-  const line = tokenColor((theme) => theme.color.lineStrong);
+  const surface = 0xf1dcb3;
+  const line = 0x183848;
   const trim = scene.add.graphics();
-  trim.lineStyle(3, 0x34766b, .8).lineBetween(pad, boardY - 5, width-pad, boardY-5);
-  for(let i=0;i<Math.floor(width/44);i++){ const x=22+i*44; trim.fillStyle(i%2?0xc85553:0xd9a54c, .94).fillCircle(x,5,4); }
+  trim.fillStyle(0xc13f2e,1).fillPoints([{x:0,y:headerHeight+pad+2},{x:width*.76,y:headerHeight+pad-2},{x:width*.73,y:headerHeight+pad+8},{x:0,y:headerHeight+pad+10}],true);
+  trim.fillStyle(0x456f75,.9).fillPoints([{x:0,y:height},{x:width*.39,y:height-66},{x:width*.61,y:height},{x:0,y:height}],true);
+  trim.fillStyle(0xc13f2e,1).fillRect(boardX+7,boardY+8,boardWidth,boardHeight);
+  trim.fillStyle(0x0e2833,.7).fillRect(boardX-7,boardY-4,boardWidth+7,boardHeight+6);
 
   // The board is the canvas people draw on, so it takes the room's brightest
   // surface: paper in the light theme, the raised slate in the dark one.
@@ -99,10 +101,10 @@ export function renderZeichnenUndErratenState(
       boardY + boardHeight / 2,
       boardWidth,
       boardHeight,
-      tokenColor((theme) => theme.color.surfaceRaised),
+      0xfff1d2,
       1
     )
-    .setStrokeStyle(3, line, 0.9);
+    .setStrokeStyle(2, line, 0.9);
 
   const graphics = scene.add.graphics();
 
@@ -134,7 +136,7 @@ export function renderZeichnenUndErratenState(
 
   const panelX = width - pad - panelWidth;
   const panelHeight = reveal ? availableHeight : boardHeight;
-  const guessCount = Math.max(1, Math.min(9, Math.floor((boardHeight - 62) / 58)));
+  const guessCount = Math.max(1, Math.min(9, Math.floor((boardHeight - 125) / 58)));
   const guesses = (state.guesses ?? []).slice(-guessCount).reverse();
 
   const remainingSeconds = state.finishAt === null || state.finishAt === undefined
@@ -145,34 +147,34 @@ export function renderZeichnenUndErratenState(
     : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2, "0")}`;
   scene.add.text(pad, pad + 6, `${words.drawing}: ${state.drawerName ?? "-"}`, {
     fontFamily: hostTheme.titleFont,
-    fontSize: "32px",fontStyle:"bold",
-    color: tokens().color.text
+    fontSize: `${Math.min(42,Math.round(width*.037))}px`,fontStyle:"bold",
+    color: "#fff1d2"
   });
   scene.add.text(width * 0.53, pad + 8, reveal ? words.over : `${words.word}: ${state.maskedWord ?? ""}`, {
     fontFamily: hostTheme.bodyFont,
     fontSize: "26px",fontStyle:"bold",
-    color: tokens().color.textSoft
+    color: "#f1dcb3"
   });
   if (!reveal && timerText !== null) {
     scene.add.text(width - pad - 150, pad + 2, timerText, {
       fontFamily: hostTheme.titleFont,
-      fontSize: "38px",
-      color: remainingSeconds !== null && remainingSeconds <= 10 ? tokens().color.danger : tokens().color.text,
+      fontSize: "42px",
+      color: remainingSeconds !== null && remainingSeconds <= 10 ? "#e5b54d" : "#fff1d2",
       align: "right",
       fixedWidth: 150
     });
   }
 
   scene.add
-    .rectangle(panelX + panelWidth / 2, boardY + panelHeight / 2, panelWidth, panelHeight, surface, 0.92)
-    .setStrokeStyle(2, line, 0.9);
+    .rectangle(panelX + panelWidth / 2, boardY + panelHeight / 2, panelWidth, panelHeight, surface, 1);
+  trim.fillStyle(0xc13f2e,1).fillRect(panelX,boardY,8,panelHeight);
 
   if (reveal) {
     scene.add.text(panelX + 16, boardY + 12, words.reveal, {
-      fontFamily: hostTheme.bodyFont, fontSize: "14px", color: tokens().color.textSoft
+      fontFamily: hostTheme.bodyFont, fontSize: "14px", color: "#38545c"
     });
     const word = scene.add.text(panelX + 16, boardY + 36, state.revealedWord ?? "", {
-      fontFamily: hostTheme.titleFont, fontSize: "36px", fontStyle: "bold", color: tokens().color.success,
+      fontFamily: hostTheme.titleFont, fontSize: "36px", fontStyle: "bold", color: "#27634f",
       wordWrap: { width: panelWidth - 32 }
     });
     let wordFontSize = 36;
@@ -181,7 +183,7 @@ export function renderZeichnenUndErratenState(
       word.setFontSize(wordFontSize);
     }
     scene.add.text(panelX + 16, boardY + 132, words.points, {
-      fontFamily: hostTheme.bodyFont, fontSize: "18px", color: tokens().color.text
+      fontFamily: hostTheme.bodyFont, fontSize: "18px", color: "#183848"
     });
     const scores = [...(state.gameScores ?? [])].sort((a, b) => b.total - a.total);
     const columns = scores.length > 10 ? 2 : 1;
@@ -196,11 +198,11 @@ export function renderZeichnenUndErratenState(
       const y = boardY + 166 + (index % rows) * rowHeight;
       scene.add.text(x, y, entry.playerName, {
         fontFamily: hostTheme.bodyFont, fontSize: `${fontSize}px`,
-        color: entry.delta > 0 ? tokens().color.success : tokens().color.text,
+        color: entry.delta > 0 ? "#27634f" : "#183848",
         wordWrap: { width: columnWidth - 88 }, maxLines: 1
       });
       scene.add.text(x + columnWidth - 80, y, `${entry.total}${entry.delta > 0 ? ` (+${entry.delta})` : ""}`, {
-        fontFamily: hostTheme.titleFont, fontSize: `${Math.max(12, fontSize - 2)}px`, color: tokens().color.text,
+        fontFamily: hostTheme.titleFont, fontSize: `${Math.max(12, fontSize - 2)}px`, color: "#183848",
         fixedWidth: 76, align: "right"
       });
     });
@@ -210,17 +212,17 @@ export function renderZeichnenUndErratenState(
   scene.add.text(panelX + 14, boardY + 12, words.guesses, {
     fontFamily: hostTheme.titleFont,
     fontSize: "26px",
-    color: tokens().color.text
+    color: "#183848"
   });
 
-  if(!guesses.length) scene.add.text(panelX+14,boardY+60,language==="en"?"Первые ответы появятся здесь.":"…",{fontFamily:hostTheme.bodyFont,fontSize:"20px",color:tokens().color.textSoft,wordWrap:{width:panelWidth-28}});
+  if(!guesses.length) scene.add.text(panelX+14,boardY+60,language==="en"?"Первые ответы появятся здесь.":"…",{fontFamily:hostTheme.bodyFont,fontSize:"20px",color:"#38545c",wordWrap:{width:panelWidth-28}});
   guesses.forEach((entry, index) => {
     scene.add.text(panelX + 14, boardY + 50 + index * 58, `${entry.playerName}: ${entry.guess}`, {
       fontFamily: hostTheme.bodyFont,
       fontSize: "21px",
       wordWrap: { width: panelWidth - 28 },
       maxLines: 2,
-      color: entry.correct ? tokens().color.success : tokens().color.textSoft
+      color: entry.correct ? "#27634f" : "#38545c"
     });
   });
 

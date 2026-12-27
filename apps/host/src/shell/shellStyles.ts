@@ -717,6 +717,31 @@ const css = `
   .opl-rail { width: 220px; }
   .opl-main { padding: 18px 16px; }
 }
+
+@font-face{font-family:WinterPoster;src:url('/newyear/fonts/oswald-bold.woff') format('woff');font-weight:700;font-display:swap}
+.opl-shell:has(.opl-catalog .opl-tile){background:#f1dcb3 url('/newyear/paper.svg') 0 0/400px 400px;color:#183848;--ny-paper:#f1dcb3;--ny-ink:#183848;--ny-red:#c13f2e}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-main{padding:clamp(14px,2.3vh,28px) clamp(18px,2.7vw,50px) 18px}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-kicker{color:#a5352b;letter-spacing:.2em;font:700 clamp(11px,1.3vw,19px)/1.2 WinterPoster,sans-serif}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-title{font:700 clamp(30px,min(4.5vw,7.2vh),80px)/1 WinterPoster,'Arial Narrow',sans-serif;color:#183848;text-transform:uppercase;letter-spacing:.015em;transform:rotate(-1.2deg);transform-origin:left;margin:5px 0 clamp(10px,2vh,22px)}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-title::after{content:'';height:5px;width:100%;display:block;background:#c13f2e;clip-path:polygon(0 0,90% 0,100% 45%,0 100%);margin-top:5px}
+.opl-catalog{gap:clamp(10px,1.4vw,25px)}
+.opl-tile{background:var(--ny-tile);border:0;border-radius:0;box-shadow:3px 4px 0 #183848;overflow:hidden;isolation:isolate}
+.opl-tile[data-game-id="tap-race"]{--ny-tile:#183848}
+.opl-tile[data-game-id="light-trails"]{--ny-tile:#274f60}
+.opl-tile[data-game-id="pantomime"]{--ny-tile:#a53a2e}
+.opl-tile[data-game-id="zeichnen-und-erraten"]{--ny-tile:#376b66}
+.opl-tile-art{height:clamp(100px,min(25vh,20vw),270px);border:0;border-radius:0;position:relative;overflow:hidden}
+.newyear-cover{object-fit:cover;filter:none}
+.opl-tile-body{background:#183848;background:var(--ny-tile);padding:clamp(7px,1.2vh,14px) 13px;color:#fff1d2;display:grid;grid-template-columns:1fr auto;grid-template-areas:"eyebrow players" "name name";gap:2px 8px}
+.opl-tile-name{font:700 clamp(19px,2.3vw,35px)/1.06 WinterPoster,'Arial Narrow',sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.opl-tile-eyebrow{font:700 11px/1.1 WinterPoster,sans-serif;letter-spacing:.08em;color:#e8c479;text-transform:uppercase}
+.opl-tile-meta{color:#fff1d2;font-size:12px;line-height:1}
+.opl-tile:hover:not(.is-open){transform:translateY(-3px) rotate(-.5deg);box-shadow:4px 8px 0 #c13f2e}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-dock{background:#183848;color:#f1dcb3}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-brand{background:#c13f2e;color:#fff1d2;border-radius:0;font-family:WinterPoster,sans-serif}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-rail{background:#ead3a8;border-left:3px solid #183848}
+.opl-shell:has(.opl-catalog .opl-tile) .opl-room-code{color:#183848;font-family:WinterPoster,'Arial Narrow',sans-serif;letter-spacing:.09em}
+@media(max-width:900px){.opl-tile-art{height:clamp(90px,18vh,170px)}}
 `;
 
 /** Injects the stylesheet once per document. */

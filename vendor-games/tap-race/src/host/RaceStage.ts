@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { buildCourse, createClimberKit, finishHeight, ladderDepth } from "./courseModels.js";
 
-export const lanePalette = ["#00a7b4", "#ed781b", "#9f74cd", "#62ba86", "#e5af2e", "#e46182", "#578cec", "#b58a5d"];
+export const lanePalette = ["#c13f2e", "#e3ac43", "#356b65", "#427b9d", "#9b668c", "#ad6737", "#68a8a0", "#817145"];
 
 export function layoutCourse(width: number, height: number, count: number) {
   const aspect = width / height;

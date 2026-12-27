@@ -2,10 +2,10 @@ import Phaser from "phaser";
 import type { LightTrailsPickup, LightTrailsPlayerState, LightTrailsState, LightTrailsTrailSegment } from "../protocol.js";
 
 export const arcade = {
-  background: 0x102e4c, rail: 0x244662, line: 0xc8e8ec, ink: "#f3f6ff",
-  soft: "#aebbd6", amber: 0xffbe55, cyan: 0x4df7ff, pink: 0xec6d82,
-  displayFont: '"Space Grotesk", system-ui, sans-serif',
-  monoFont: '"IBM Plex Mono", ui-monospace, monospace'
+  background: 0x183848, rail: 0x183848, line: 0x486f75, ink: "#fff1d2",
+  soft: "#f1dcb3", amber: 0xe5b54d, cyan: 0x316d75, pink: 0xc13f2e,
+  displayFont: 'WinterPoster, "Arial Narrow", sans-serif',
+  monoFont: 'WinterPoster, "Arial Narrow", sans-serif'
 };
 
 export interface ArenaLayout {
@@ -15,7 +15,7 @@ export interface ArenaLayout {
 export function arenaLayout(scene: Phaser.Scene, state: LightTrailsState): ArenaLayout {
   const { width, height } = scene.scale;
   const side = Math.min(14, width * 0.025);
-  const rail = Math.max(32, Math.min(48, height * 0.075));
+  const rail = Math.max(52, Math.min(78, height * 0.108));
   const scale = Math.max(0.01, Math.min((width - side * 2) / state.arenaWidth, (height - rail - side * 2) / state.arenaHeight));
   const arenaWidth = state.arenaWidth * scale;
   const arenaHeight = state.arenaHeight * scale;
@@ -28,9 +28,9 @@ export function arenaLayout(scene: Phaser.Scene, state: LightTrailsState): Arena
 export function driverColor(color: string): number {
   const base = Phaser.Display.Color.HexStringToColor(color);
   return Phaser.Display.Color.GetColor(
-    Math.round(base.red * 0.8 + 51),
-    Math.round(base.green * 0.8 + 51),
-    Math.round(base.blue * 0.8 + 51)
+    Math.round(base.red * 0.75 + 18),
+    Math.round(base.green * 0.75 + 20),
+    Math.round(base.blue * 0.75 + 25)
   );
 }
 
@@ -47,11 +47,11 @@ export function drawFloor(g: Phaser.GameObjects.Graphics, state: LightTrailsStat
 
   const spacing = 40 * scale;
   for (let step = 1; step * spacing < width - 1; step++) {
-    g.lineStyle(1, arcade.line, step % 3 === 0 ? 0.23 : 0.11);
+    g.lineStyle(1, arcade.line, step % 3 === 0 ? 0.12 : 0.06);
     g.lineBetween(x + step * spacing, y, x + step * spacing, y + height);
   }
   for (let step = 1; step * spacing < height - 1; step++) {
-    g.lineStyle(1, arcade.line, step % 3 === 0 ? 0.23 : 0.11);
+    g.lineStyle(1, arcade.line, step % 3 === 0 ? 0.12 : 0.06);
     g.lineBetween(x, y + step * spacing, x + width, y + step * spacing);
   }
 
@@ -61,8 +61,8 @@ export function drawFloor(g: Phaser.GameObjects.Graphics, state: LightTrailsStat
     const h = rect.height * scale;
     // Gift boxes use the exact original rectangular collision geometry.
     g.fillStyle(0x102b47, .35).fillRect(p.x+3*scale,p.y+5*scale,w,h);
-    g.fillStyle(0x9a4057, 1).fillRect(p.x,p.y,w,h);
-    g.fillStyle(0xb65a64,1).fillRect(p.x+3*scale,p.y+3*scale,w-6*scale,h-6*scale);
+    g.fillStyle(0xa73529, 1).fillRect(p.x,p.y,w,h);
+    g.fillStyle(0xc13f2e,1).fillRect(p.x+3*scale,p.y+3*scale,w-6*scale,h-6*scale);
     g.fillStyle(0xf1c36d,1).fillRect(p.x+w*.44,p.y,w*.12,h);
     g.fillRect(p.x,p.y+h*.43,w,h*.14);
     g.lineStyle(Math.max(1,2*scale),0x6a364a,1).strokeRect(p.x,p.y,w,h);
@@ -106,8 +106,8 @@ export function appendTrails(
     const color = driverColor(player.color);
     const thickness = Math.max(2, state.trailThickness * layout.scale);
     for (const [width, stroke, alpha] of [
-      [thickness * 3.1, color, 0.08], [thickness * 1.75, color, 0.22],
-      [thickness, color, 0.96], [Math.max(1, thickness * 0.33), 0xffffff, 0.8]
+      [thickness * 1.7, 0x183848, 0.20], [thickness * 1.3, color, 0.40],
+      [thickness, color, 1], [Math.max(1, thickness * 0.28), 0xfff1d2, 0.62]
     ]) {
       brush.lineStyle(width, stroke, alpha);
       path(brush, layout, player.trailSegments, start);
@@ -146,7 +146,7 @@ export function drawBounds(g: Phaser.GameObjects.Graphics, state: LightTrailsSta
       g.lineBetween(x2, at, x2, Math.min(at + dash, y2));
     }
   }
-  const color = inset ? 0xff6f74 : 0xebeeff;
+  const color = inset ? 0xc13f2e : 0x183848;
   g.lineStyle(6, color, 0.13).strokeRect(x + inset, y + inset, width - inset * 2, height - inset * 2);
   g.lineStyle(2, color, 0.96).strokeRect(x + inset, y + inset, width - inset * 2, height - inset * 2);
 }
@@ -169,7 +169,7 @@ export function drawPickup(
   const { x, y } = point(layout, pickup.x, pickup.y);
   const scale = layout.scale;
   const color = pickup.kind === "phase" ? arcade.cyan : arcade.amber;
-  g.fillStyle(0x101323, 0.94).fillCircle(x, y, 14 * scale);
+  g.fillStyle(0x183848, 0.94).fillCircle(x, y, 14 * scale);
   g.lineStyle(5 * scale, color, 0.13).strokeCircle(x, y, (15 + 4 * pulse) * scale);
   g.lineStyle(Math.max(1.4, 2 * scale), color, 0.96).strokeCircle(x, y, 14 * scale);
   drawPowerIcon(g, x, y, scale, pickup.kind);

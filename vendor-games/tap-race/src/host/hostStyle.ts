@@ -181,4 +181,63 @@ export const hostStyle = `
   .tr-count { font-size: 0.88em; }
 }
 @media (prefers-reduced-motion: reduce) { .tr-fallback-racer { transition: none; } }
+
+/* Cel art exploration: the course becomes one continuous snowy field, rather
+   than a panel with metal ladders. Each route keeps an equal travel distance. */
+.tr-stage[data-renderer="fallback"]{background:#241c3d url('/tap-race/winter-mountain.svg') center/cover no-repeat;color:#27213a}
+.tr-stage[data-renderer="fallback"] .tr-heading{inset:4% 5% auto;text-align:left;max-width:83%;color:#fff2ce;transform:rotate(-2deg);transform-origin:top left}
+.tr-stage[data-renderer="fallback"] .tr-heading h1{font-family:Impact,'Arial Black','Segoe UI',sans-serif;font-weight:950;letter-spacing:-.02em;text-transform:uppercase;font-size:clamp(34px,min(7.5vw,10vh),128px);line-height:1;text-shadow:4px 5px 0 #251e3d}
+.tr-stage[data-renderer="fallback"] .tr-heading p{display:inline-block;font-size:clamp(15px,min(2.45vw,3vh),32px);font-weight:850;margin:.25em 0 0;padding:.22em .55em;background:#ffc75a;color:#28213a;transform:rotate(1deg);text-shadow:none;box-shadow:4px 4px 0 #28213a;clip-path:polygon(0 3%,100% 0,97% 98%,2% 100%)}
+.tr-stage[data-renderer="fallback"] .tr-fallback{inset:21% 6% 6% 14%;background:none;border:0;box-shadow:none;overflow:visible}
+.tr-stage[data-renderer="fallback"] .tr-fallback::before{display:none}
+.tr-fallback-lanes{inset:0;left:0;transform:none;width:100%;height:100%;grid-template-columns:1fr;grid-template-rows:repeat(var(--tr-lanes),minmax(0,1fr));gap:0;align-items:center}
+.tr-fallback-lane{height:100%;width:100%;justify-self:stretch;border:0;box-shadow:none;border-radius:0;background:none;transform:rotate(-3deg);transform-origin:50% 50%;position:relative}
+.tr-fallback-lane::after{content:'';position:absolute;inset:auto 0 2% 0;height:4px;background:repeating-linear-gradient(90deg, #34315377 0 13px,transparent 13px 22px);transform:skewX(-25deg);z-index:0}
+.tr-fallback-lane::before{top:auto;bottom:-4%;left:98%;width:clamp(20px,3vw,42px);transform:translateX(-50%) rotate(9deg);background:#f9b649;filter:drop-shadow(2px 3px 0 #28233c)}
+.tr-fallback-racer{bottom:0;left:var(--tr-progress);width:clamp(62px,calc(113vh / var(--tr-lanes)),166px);height:116%;aspect-ratio:auto;transform:translate(-12%,13%);display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(2px 2px 0 #24203c55);transition:left .135s cubic-bezier(.15,.8,.2,1);z-index:3;--tr-progress:0%}
+.tr-climber{width:100%;height:100%;overflow:visible}
+.tr-arm-back,.tr-arm-front,.tr-leg-front,.tr-leg-back,.tr-scarf,.tr-head{transition:transform .1s ease-out;transform-box:view-box}
+.tr-arm-back{transform-origin:104px 61px}.tr-arm-front{transform-origin:82px 73px}.tr-leg-front{transform-origin:80px 97px}.tr-leg-back{transform-origin:88px 96px}.tr-scarf{transform-origin:99px 61px}.tr-head{transform-origin:113px 60px}
+.tr-fallback-racer[data-pose="1"] .tr-arm-back{transform:rotate(-8deg) translate(0,-1px)}
+.tr-fallback-racer[data-pose="1"] .tr-arm-front{transform:rotate(12deg)}
+.tr-fallback-racer[data-pose="1"] .tr-leg-back{transform:rotate(12deg)}
+.tr-fallback-racer[data-pose="1"] .tr-leg-front{transform:rotate(-13deg)}
+.tr-fallback-racer[data-pose="1"] .tr-scarf{transform:rotate(-5deg)}
+.tr-fallback-racer[data-pose="1"] .tr-head{transform:rotate(-2deg)}
+.tr-labels{top:21%;bottom:6%;left:3.5%;width:11%;transform:none;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(var(--tr-lanes),minmax(0,1fr));align-items:center;gap:0}
+.tr-label{justify-self:stretch;max-width:100%;background:#27213a;color:#fff4d6;display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:.6em;row-gap:0;padding:.45em .65em;box-shadow:4px 4px 0 #28223855;border-radius:0;transform:rotate(-3deg);clip-path:polygon(0 3%,100% 0,97% 98%,0 100%);font-size:clamp(11px,min(1.45vw,2.4vh),26px)}
+.tr-label::before{height:100%;width:6px;border-radius:0;grid-row:span 2;align-self:stretch;box-shadow:none}
+.tr-label strong{max-width:100%;font-weight:900}.tr-count{color:#ffd468;font-size:.88em;grid-column:2;white-space:nowrap}
+.tr-result{background:#fcf1d9;border:0;border-radius:0;box-shadow:8px 8px 0 #27213a;width:min(70%,49rem);transform:rotate(-1deg)}
+.tr-results{background:#251d43b0;backdrop-filter:blur(4px)}
+@media (prefers-reduced-motion:reduce){.tr-fallback-racer,.tr-arm-back,.tr-arm-front,.tr-leg-front,.tr-leg-back,.tr-scarf,.tr-head{transition:none!important}}
+
+/* The approved direction: classic winter sport lithography. No cards in the
+   race arena; names travel with characters, and all tracks have equal length. */
+@font-face{font-family:WinterPoster;src:url('/newyear/fonts/oswald-bold.woff') format('woff');font-weight:700;font-display:swap}
+.tr-stage[data-renderer="fallback"]{background:#183848 url('/tap-race/winter-mountain.svg') center/cover no-repeat;--tr-paper:#f1dcb3;--tr-ink:#183848}
+.tr-stage[data-renderer="fallback"] .tr-heading{inset:5.5% 5% auto;max-width:84%;transform:rotate(-3deg);color:#fff1d2;z-index:5;pointer-events:none}
+.tr-stage[data-renderer="fallback"] .tr-heading h1{font-family:WinterPoster,'Arial Narrow',sans-serif;font-weight:700;font-size:clamp(35px,min(7.5vw,11vh),140px);letter-spacing:.015em;text-shadow:3px 4px 0 #183848;line-height:1.04}
+.tr-stage[data-renderer="fallback"] .tr-heading p{transform:rotate(0);background:#c13f2e;color:#fff1d2;box-shadow:none;padding:.2em .8em;clip-path:polygon(0 0,100% 1%,95% 100%,0 98%);font-family:WinterPoster,'Arial Narrow',sans-serif;font-size:clamp(14px,min(2.3vw,3vh),32px)}
+.tr-stage[data-renderer="fallback"] .tr-fallback{inset:33% 10% 17% 5%;overflow:visible}
+.tr-fallback-lanes{align-items:center;overflow:visible}
+.tr-fallback-lane{height:100%;transform:rotate(-10deg);transform-origin:center;--tr-progress:0%;--tr-lane-start:0%;border:none;background:none;overflow:visible}
+.tr-fallback-lane::after{left:var(--tr-lane-start);right:calc(23% - var(--tr-lane-start));height:3px;background:repeating-linear-gradient(90deg,#18384880 0 17px,transparent 17px 30px);bottom:5%;opacity:.64}
+.tr-fallback-lane::before{left:calc(var(--tr-lane-start) + 77%);bottom:-1%;width:clamp(20px,3vw,48px);background:#c13f2e;filter:drop-shadow(2px 3px 0 #183848);z-index:1}
+.tr-fallback-racer{width:clamp(72px,calc(145vh / var(--tr-lanes)),200px);height:120%;bottom:4%;left:calc(var(--tr-lane-start) + var(--tr-progress));transform:translate(-5%,14%) rotate(2deg);filter:drop-shadow(2px 2px 0 #18384830);z-index:3;--tr-progress:inherit}
+.tr-labels{display:none}
+.tr-fallback-lane .tr-label{position:absolute;left:calc(var(--tr-lane-start) + var(--tr-progress) + clamp(48px,8.5vw,120px));bottom:38%;transform:rotate(4deg);margin:0;max-width:clamp(64px,11vw,168px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;clip-path:none;box-shadow:none;background:none;color:#183848;border-radius:0;font:700 clamp(13px,min(1.9vw,2.9vh),34px)/1.07 WinterPoster,'Arial Narrow',sans-serif;padding:.2em .4em;z-index:4;white-space:nowrap;text-shadow:1px 1px 0 #fff1d2,-1px -1px 0 #fff1d2,1px -1px 0 #fff1d2,-1px 1px 0 #fff1d2;transition:left .135s cubic-bezier(.15,.8,.2,1)}
+.tr-fallback-lane .tr-label::before{display:none}.tr-fallback-lane .tr-label::after{content:'';position:absolute;left:0;bottom:-4px;width:32px;height:2px;background:#c13f2e;transform:rotate(-9deg);transform-origin:left}
+.tr-fallback-lane .tr-label strong{max-width:100%;text-overflow:ellipsis;overflow:hidden}.tr-fallback-lane .tr-count{color:#a73529;font:700 .95em/1.05 WinterPoster,sans-serif}
+.tr-result{background:#f1dcb3;border-radius:0;box-shadow:8px 8px 0 #c13f2e;transform:rotate(-1deg);color:#183848;border:0}
+.tr-result h2,.tr-result h3{font-family:WinterPoster,'Arial Narrow',sans-serif;letter-spacing:0;text-transform:uppercase}.tr-results{background:#183848bf;backdrop-filter:blur(3px)}
+@media (prefers-reduced-motion:reduce){.tr-fallback-lane .tr-label{transition:none!important}}
+
+.tr-print-pose{display:none}.tr-print-pose-0{display:inline}
+.tr-fallback-racer[data-pose="1"] .tr-print-pose-0{display:none}
+.tr-fallback-racer[data-pose="1"] .tr-print-pose-1{display:inline}
+.tr-fallback-racer[data-winner="true"] .tr-print-pose-0,.tr-fallback-racer[data-winner="true"] .tr-print-pose-1{display:none}
+.tr-fallback-racer[data-winner="true"] .tr-print-pose-2{display:inline}
+.tr-fallback-racer{width:clamp(85px,calc(168vh / var(--tr-lanes)),220px);height:min(155%,220px);filter:none;transform:translate(-5%,12%) rotate(2deg)}
+.tr-fallback-racer[data-winner="true"]{filter:drop-shadow(1px 3px 0 #e5b54d)}
 `;

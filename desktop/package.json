@@ -1,6 +1,6 @@
 {
   "name": "newyear-party-desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Новогодний клуб — игры для телевизора и телефонов",
   "main": "main.cjs",

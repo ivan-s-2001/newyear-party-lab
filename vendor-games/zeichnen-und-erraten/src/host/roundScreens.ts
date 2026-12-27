@@ -28,40 +28,11 @@ const OVERLAY_DEPTH = 10_000;
  * dark room with a bright card between rounds. The accent stays the game's own
  * hue — that is its identity, not a platform surface.
  */
-const GAME_ACCENT = "#4f7d8c";
-
+const GAME_ACCENT = "#c13f2e";
 const theme = {
-  get background() {
-    return tokens().color.background;
-  },
-  get surface() {
-    return tokens().color.surface;
-  },
-  get surfaceMuted() {
-    return tokens().color.surfaceMuted;
-  },
-  get ink() {
-    return tokens().color.text;
-  },
-  get inkSoft() {
-    return tokens().color.textSoft;
-  },
-  get muted() {
-    return tokens().color.muted;
-  },
-  get line() {
-    return tokens().color.line;
-  },
-  accent: GAME_ACCENT,
-  get titleFont() {
-    return tokens().font.display;
-  },
-  get bodyFont() {
-    return tokens().font.body;
-  },
-  get monoFont() {
-    return tokens().font.mono;
-  }
+  background: "#f1dcb3", surface: "#fff1d2", surfaceMuted: "#e1c59a",
+  ink: "#183848", inkSoft: "#31525c", muted: "#4b6261", line: "#b59a6b", accent: GAME_ACCENT,
+  titleFont: "WinterPoster, Arial Narrow, Arial, sans-serif", bodyFont: "Arial, sans-serif", monoFont: "WinterPoster, Arial Narrow, Arial, sans-serif"
 };
 
 const hex = (color: string): number => Number.parseInt(color.slice(1), 16);
@@ -90,11 +61,11 @@ const copy = {
     waiting: "Bereit melden fuer die naechste Runde."
   },
   en: {
-    getReady: "Drawing next",
-    roundOver: "Round over",
-    standings: "STANDINGS",
-    noPoints: "No points yet.",
-    waiting: "Ready up for the next round."
+    getReady: "Сейчас рисует",
+    roundOver: "Раунд окончен",
+    standings: "РЕЗУЛЬТАТЫ",
+    noPoints: "Пока нет очков.",
+    waiting: "Подготовьтесь к следующему раунду."
   },
   es: { getReady: "Preparaos para dibujar", roundOver: "Fin de la ronda", standings: "CLASIFICACIÓN", noPoints: "Aún no hay puntos.", waiting: "Preparados para la siguiente ronda." },
   fr: { getReady: "À vos crayons", roundOver: "Fin de la manche", standings: "CLASSEMENT", noPoints: "Pas encore de points.", waiting: "Prêts pour la prochaine manche." },
@@ -180,9 +151,10 @@ function openOverlay(scene: Phaser.Scene): Phaser.GameObjects.Container {
   );
 
   const decoration = scene.add.graphics();
-  decoration.fillStyle(hex(theme.accent), 0.08);
-  decoration.fillCircle(width * 0.16, height * 0.18, Math.max(width * 0.2, 180));
-  decoration.fillCircle(width * 0.84, height * 0.84, Math.max(width * 0.18, 160));
+  decoration.fillStyle(hex(theme.accent), 1);
+  decoration.fillPoints([{x:0,y:0},{x:width*.37,y:0},{x:0,y:height*.25}],true);
+  decoration.fillStyle(hex(theme.ink),1);
+  decoration.fillPoints([{x:width,y:height},{x:width*.60,y:height},{x:width,y:height*.72}],true);
   layer.add(decoration);
 
   overlays.set(scene, layer);

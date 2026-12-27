@@ -28,7 +28,13 @@ try{
  await tv.waitForTimeout(4800);
  await shot(tv,tag+'-live');await shot(phone[0],tag+'-phone');
  if(tag==='race'){
-   const punch=phone[0].getByRole('button',{name:'ВПЕРЁД!',exact:true});await punch.waitFor();for(let i=0;i<54;i++){if(await punch.isEnabled())await punch.click();await phone[0].waitForTimeout(70);if(i===15)await shot(tv,'race-motion');}
+   const punch=phone[0].getByRole('button',{name:'ВПЕРЁД!',exact:true});await punch.waitFor();
+   // A preview of five different real positions, not a fabricated game state.
+   if(process.env.RETRO_PREVIEW==='1'){
+     await Promise.all(phone.map(async(p,index)=>{const b=p.getByRole('button',{name:'ВПЕРЁД!',exact:true});const counts=[7,14,21,30,39];await b.evaluate(async(el,n)=>{for(let i=0;i<n;i++){if(!el.disabled)el.click();await new Promise(r=>setTimeout(r,70));}},counts[index]);}));
+     await tv.waitForTimeout(250);await shot(tv,'race-five-progress');await tv.setViewportSize({width:1280,height:800});await shot(tv,'race-five-progress-16x10');await tv.setViewportSize({width:1280,height:720});
+   }
+   for(let i=0;i<54;i++){if(await punch.isEnabled())await punch.click({timeout:1500}).catch(e=>{if(!String(e).includes('not enabled'))throw e});await phone[0].waitForTimeout(70);if(i===15)await shot(tv,'race-motion');}
    await tv.getByText('Победитель: Иней!',{exact:true}).waitFor({timeout:15000});await shot(tv,'race-result');
  }else if(tag==='ice'){
    // Actual press/release, five controllers, game running. Server frame shape

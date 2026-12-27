@@ -61,7 +61,7 @@ export class ZeichnenUndErratenHostScene extends Phaser.Scene {
       }[language];
 
       this.children.removeAll(true);
-      this.cameras.main.setBackgroundColor(tokens().color.background);
+      this.cameras.main.setBackgroundColor(0x183848);
 
       renderZeichnenUndErratenState(
         this,
