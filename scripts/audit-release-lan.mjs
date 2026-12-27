@@ -57,8 +57,20 @@ try{
  for(const p of phones){const r=p.getByRole('button',{name:/^Готов$/i});if(await r.count())await r.first().tap()}
  const start=tv.getByRole('button',{name:'Начать раунд',exact:true});if(await start.count()&&await start.isEnabled())await start.click();
  const tap=phones[0].getByRole('button',{name:'ВПЕРЁД!',exact:true});await tap.waitFor({timeout:15000});
- for(let i=0;i<54;i++){if(await tap.isEnabled())await tap.tap();await delay(80)}
- await tv.getByText('Победитель: Игрок 1!',{exact:true}).waitFor({timeout:15000});report.race=true;
+ let sent=0;
+ // A visible button can be disabled during the countdown. Count only real
+ // taps sent after readiness, and stop if the actual results screen arrives.
+ const result=tv.getByText('Победитель: Игрок 1!',{exact:true});
+ for(let i=0;i<160;i++){
+   if(await result.isVisible())break;
+   if(await tap.isVisible() && await tap.isEnabled()){await tap.tap({timeout:1500});sent++;}
+   await delay(110);
+ }
+ report.actualTouchTaps=sent;
+ report.tvText=(await tv.locator('body').innerText()).slice(0,2000);
+ report.phoneText=(await phones[0].locator('body').innerText()).slice(0,1200);
+ await tv.screenshot({path:path.join(output,'tv-race.png')});
+ await result.waitFor({timeout:15000});report.race=true;
  // G is the documented host menu shortcut. If unavailable, don't hide that.
  await tv.keyboard.press('g');
  let menu=tv.getByRole('button',{name:'Снежный рисунок',exact:true});
