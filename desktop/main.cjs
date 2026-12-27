@@ -32,9 +32,17 @@ async function launch(){
  await win.loadURL(origin+'/');log('Window loaded '+win.webContents.getURL()); 
  if(!ip&&!smokeFile)dialog.showMessageBox(win,{type:'info',title:'Подключение телефонов',message:'ПК не подключён к частной локальной сети. Подключите ПК и телефоны к одному Wi-Fi и перезапустите игру.'});
  if(smokeFile){
-  let body='';for(let i=0;i<60;i++){body=await win.webContents.executeJavaScript('document.body.innerText');if(['Новогодний клуб','За звездой','Ледовый след','Новогодний крокодил','Снежный рисунок'].every(v=>body.includes(v)))break;await sleep(250)}
-  log('Native DOM: '+body);if(!['Новогодний клуб','За звездой','Ледовый след','Новогодний крокодил','Снежный рисунок'].every(v=>body.includes(v)))throw Error('Каталог не отобразился: '+body);
-  fs.writeFileSync(smokeFile,JSON.stringify({port,origin,catalog:4,title:win.getTitle(),nativeWindow:true}),{encoding:'utf8'});
+  const expected=['За звездой','Ледовый след','Новогодний крокодил','Снежный рисунок'];
+  let body='',catalog=[];
+  for(let i=0;i<60;i++){
+   const state=await win.webContents.executeJavaScript(`({body:document.body.innerText,tiles:[...document.querySelectorAll('button.opl-tile[data-game-id]')].filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0).map(el=>el.getAttribute('aria-label'))})`);
+   body=state.body;catalog=state.tiles;
+   if(catalog.length===expected.length&&expected.every(v=>catalog.includes(v))&&body.toLocaleLowerCase('ru').includes('новогодний клуб'))break;
+   await sleep(250);
+  }
+  log('Native DOM: '+body);log('Native catalog: '+JSON.stringify(catalog));
+  if(catalog.length!==expected.length||!expected.every(v=>catalog.includes(v))||!body.toLocaleLowerCase('ru').includes('новогодний клуб'))throw Error('Каталог не отобразился: '+body);
+  fs.writeFileSync(smokeFile,JSON.stringify({port,origin,catalog:catalog.length,title:win.getTitle(),nativeWindow:true}),{encoding:'utf8'});
  }
 }
 if(!app.requestSingleInstanceLock()){app.quit()}else{

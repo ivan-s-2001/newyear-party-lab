@@ -196,9 +196,29 @@ await cp(path.join(projectRoot, "LICENSE"), path.join(outputRoot, "LICENSE.txt")
 await cp(path.join(projectRoot, "NOTICE.md"), path.join(outputRoot, "NOTICE.md"));
 await copyDependencyLicenses(path.join(projectRoot, "node_modules"), path.join(outputRoot, "licenses", "npm"));
 await cp(path.join(projectRoot, "docs", "release-build.md"), path.join(outputRoot, "README.md"));
-const nodeLicense = await fetch(`https://raw.githubusercontent.com/nodejs/node/${process.version}/LICENSE`);
-if (!nodeLicense.ok) throw new Error(`Could not include Node.js license: HTTP ${nodeLicense.status}`);
-await writeFile(path.join(outputRoot, "runtime", "LICENSE.txt"), await nodeLicense.text());
+// setup-node and official Node distributions include the matching LICENSE by
+// node.exe. Prefer it to a network request; never package without a license.
+let nodeLicenseText;
+const installedLicense = path.join(path.dirname(process.execPath), "LICENSE");
+try {
+  const candidate = await readFile(installedLicense, "utf8");
+  if (candidate.includes("Node.js") && candidate.includes("Permission is hereby granted")) nodeLicenseText = candidate;
+} catch { /* install layout can omit LICENSE; fetch the exact runtime release below */ }
+let nodeLicenseError;
+for (let attempt=0; !nodeLicenseText && attempt<4; attempt++) {
+  try {
+    const response = await fetch(`https://raw.githubusercontent.com/nodejs/node/${process.version}/LICENSE`, {signal:AbortSignal.timeout(20000)});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const candidate = await response.text();
+    if (!candidate.includes("Node.js") || !candidate.includes("Permission is hereby granted")) throw new Error("Unexpected Node.js license content");
+    nodeLicenseText = candidate;
+  } catch (error) {
+    nodeLicenseError = error;
+    if (attempt<3) await new Promise(resolve=>setTimeout(resolve,1500*(attempt+1)));
+  }
+}
+if (!nodeLicenseText) throw new Error(`Could not include Node.js license: ${nodeLicenseError}`);
+await writeFile(path.join(outputRoot, "runtime", "LICENSE.txt"), nodeLicenseText);
 if (process.platform === "win32") {
   const launcherTarget = path.join(outputRoot, "Open-Party-Lab.exe");
   if (retainedLauncher) {
